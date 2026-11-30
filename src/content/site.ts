@@ -15,8 +15,7 @@ export const site = {
   loanLeadsEmail: "jbrown@cvlending.com",
   social: [
     { label: "Instagram", href: "https://instagram.com/heyjasminebrown" },
-    // TODO: add your LinkedIn profile URL; the icon is hidden until it's set.
-    { label: "LinkedIn", href: "" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/heyjasminebrown" },
   ],
 };
 

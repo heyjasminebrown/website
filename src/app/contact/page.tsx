@@ -31,10 +31,29 @@ const icons = {
   ),
 };
 
-const rows = [
+// The Instagram and LinkedIn rows show each brand's own logo instead of a plum circle.
+const logos = {
+  instagram: (
+    <span
+      className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white [&_svg]:h-6 [&_svg]:w-6"
+      style={{ background: "radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%)" }}
+    >
+      {socialIcons.Instagram}
+    </span>
+  ),
+  linkedin: (
+    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#0a66c2] text-white [&_svg]:h-6 [&_svg]:w-6">
+      {socialIcons.LinkedIn}
+    </span>
+  ),
+};
+
+const rows: { href: string; icon: React.ReactNode; logo?: boolean; text: string; caption?: string; external?: boolean }[] = [
   { href: `mailto:${c.email.address}`, icon: icons.email, text: c.email.address, caption: c.email.caption },
-  { href: `tel:${c.phone.dial}`, icon: icons.phone, text: c.phone.display, caption: c.phone.caption },
-  { href: c.instagram.url, icon: socialIcons.Instagram, text: c.instagram.text, external: true },
+  // Opens a new text message to her.
+  { href: `sms:${c.phone.dial}`, icon: icons.phone, text: c.phone.display, caption: c.phone.caption },
+  { href: c.instagram.url, icon: logos.instagram, logo: true, text: c.instagram.text, external: true },
+  { href: c.linkedin.url, icon: logos.linkedin, logo: true, text: c.linkedin.text, external: true },
   { href: c.website.url, icon: icons.link, text: c.website.text },
 ];
 
@@ -78,9 +97,13 @@ export default function ContactPage() {
                   {...(r.external && { target: "_blank", rel: "noreferrer" })}
                   className="group flex items-center gap-4 rounded-xl py-1"
                 >
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground [&_svg]:h-5 [&_svg]:w-5">
-                    {r.icon}
-                  </span>
+                  {r.logo ? (
+                    r.icon
+                  ) : (
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground [&_svg]:h-5 [&_svg]:w-5">
+                      {r.icon}
+                    </span>
+                  )}
                   <span>
                     <span className="block font-bold group-hover:underline">{r.text}</span>
                     {r.caption && <span className="block text-sm text-muted">{r.caption}</span>}

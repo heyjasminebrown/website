@@ -8,8 +8,9 @@ export const contactCard = {
   title: "Hard Money Lender",
   company: "Conventus",
   email: { address: "jbrown@cvlending.com", caption: "Email me" },
-  phone: { display: "(404) 383-5256", dial: "+14043835256", caption: "Call or text me" },
-  instagram: { url: "https://www.instagram.com/heyjasminebrown", text: "Lets stay in touch on Instagram!" },
+  phone: { display: "(404) 383-5256", dial: "+14043835256", caption: "Text Me" },
+  instagram: { url: "https://www.instagram.com/heyjasminebrown", text: "Connect on Instagram" },
+  linkedin: { url: "https://www.linkedin.com/in/heyjasminebrown", text: "Connect on LinkedIn" },
   website: { url: "https://heyjasminebrown.com", text: "Loan products & more!" },
 };
 

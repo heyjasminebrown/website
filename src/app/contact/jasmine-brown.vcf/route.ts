@@ -22,6 +22,7 @@ const vcard =
     `EMAIL;TYPE=INTERNET,WORK,PREF:${c.email.address}`,
     `URL:${c.website.url}`,
     `X-SOCIALPROFILE;TYPE=instagram:${c.instagram.url}`,
+    `X-SOCIALPROFILE;TYPE=linkedin:${c.linkedin.url}`,
     `PHOTO;ENCODING=b;TYPE=JPEG:${contactPhotoJpeg}`,
     "END:VCARD",
   ]
