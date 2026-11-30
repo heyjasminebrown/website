@@ -9,7 +9,6 @@ const nextConfig: NextConfig = {
     return [
       { source: "/qrcode", destination: "/", permanent: true },
       { source: "/services", destination: "/", permanent: true },
-      { source: "/contact", destination: "/quote", permanent: true },
       { source: "/loan", destination: "/quote", permanent: true },
       { source: "/loan-products", destination: "/conventus", permanent: true },
       { source: "/calculator", destination: "/calculator-flip", permanent: true },

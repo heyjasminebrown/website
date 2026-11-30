@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/about",
     "/broker",
     "/conference",
+    "/contact",
     "/meet",
     "/passiveincome",
     "/referral",
