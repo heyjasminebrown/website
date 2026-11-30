@@ -5,7 +5,7 @@ const env = (key: string) => process.env[key]?.trim().replace(/^["']|["']$/g, ""
 
 export type SendResult = "sent" | "logged" | "not-configured" | "failed";
 
-/** Emails a form submission via Resend; goes to the site owner unless `to` is given. */
+/** Emails a form submission via Resend; goes to the site owner unless `to` (one address or several) is given. */
 export async function sendEmail({
   subject,
   text,
@@ -17,7 +17,7 @@ export async function sendEmail({
   text: string;
   html?: string;
   replyTo?: string;
-  to?: string;
+  to?: string | string[];
 }): Promise<SendResult> {
   const apiKey = env("RESEND_API_KEY");
   if (!apiKey) {

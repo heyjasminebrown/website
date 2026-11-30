@@ -81,7 +81,7 @@ export function SaveAndShare({ vcardHref }: { vcardHref: string }) {
                 disabled={pending}
                 className="w-full rounded-full bg-accent px-7 py-3 font-bold text-accent-foreground hover:opacity-90 disabled:opacity-60"
               >
-                {pending ? "Sending…" : "Send my info"}
+                {pending ? "Sending…" : "Send"}
               </button>
             </form>
           )}

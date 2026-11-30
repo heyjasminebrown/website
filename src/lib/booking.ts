@@ -1,11 +1,7 @@
 // Talks to Jasmine's CRM, which checks her calendars and books calls (see the CRM's docs/BOOKING-API.md).
 // Calls are made from this site's server, so the CRM's browser allow-list doesn't apply.
 
-// Vercel keeps quotes pasted around a value, which would break the URL.
-const env = (key: string) => process.env[key]?.trim().replace(/^["']|["']$/g, "") || undefined;
-
-// BOOKING_API_URL is only for testing against a stand-in CRM.
-const crm = () => (env("BOOKING_API_URL") ?? "https://www.calljasminebrown.com").replace(/\/+$/, "");
+import { crmOrigin as crm } from "@/lib/crm";
 
 // Her calendar is in Eastern time, so every time on the page is shown in Eastern.
 export const BOOKING_TIMEZONE = "America/New_York";
