@@ -13,7 +13,7 @@ export default function SubscribePage() {
   return (
     <Section main eyebrow={newsletter.tagline} title={`${newsletter.name} Newsletter`}>
       <p className="mb-8 max-w-xl text-lg text-muted">{newsletter.intro}</p>
-      <ContactForm topic="Newsletter" signup submitLabel="Subscribe" />
+      <ContactForm page="/subscribe" topic="Newsletter" signup submitLabel="Subscribe" />
     </Section>
   );
 }

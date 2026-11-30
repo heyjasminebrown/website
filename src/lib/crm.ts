@@ -20,6 +20,43 @@ export type CrmLead = {
   form: string;
 };
 
+/** A page's tag in the CRM, from its address: "/calculator-flip" → "Calculator-Flip", "/free/loan-ready" → "Loan-Ready". */
+export const pageTag = (path: string) =>
+  (path.split("/").filter(Boolean).pop() ?? "")
+    .split("-")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join("-");
+
+/**
+ * Sends a website form's contact to the CRM. Every form uses this, so all website contacts get Source
+ * "Website" and a tag naming the page they came from. A single "name" field is split into first and last
+ * name. The CRM needs a first name and an email, so a form submitted without an email is skipped.
+ */
+export async function sendFormToCrm(form: {
+  path: string;
+  name?: string;
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phone?: string;
+}): Promise<boolean> {
+  const [first, ...rest] = (form.name ?? "").trim().split(/\s+/);
+  const firstName = form.firstName || first;
+  if (!firstName || !form.email) {
+    console.error(`[crm] Not sent to the CRM (it needs a first name and email): form on ${form.path}`);
+    return false;
+  }
+  return sendLeadToCrm({
+    firstName,
+    lastName: form.lastName || rest.join(" ") || undefined,
+    email: form.email,
+    phone: form.phone || undefined,
+    source: "Website",
+    tags: [pageTag(form.path)],
+    form: `heyjasminebrown.com${form.path}`,
+  });
+}
+
 /**
  * Adds a website sign-up to the CRM as a contact (POST /api/leads). The CRM leaves existing contacts alone.
  * Best-effort: the website has already emailed and saved the lead, so a CRM problem never blocks the visitor.

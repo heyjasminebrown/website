@@ -1,7 +1,7 @@
 "use server";
 
 import { site } from "@/content/site";
-import { sendLeadToCrm } from "@/lib/crm";
+import { sendFormToCrm } from "@/lib/crm";
 import { saveLead } from "@/lib/leads";
 import { sendEmail, sendFailureMessage } from "@/lib/send-email";
 
@@ -27,15 +27,7 @@ export async function shareInfo(_prev: ShareState, formData: FormData): Promise<
   const name = `${values.firstName} ${values.lastName}`;
   const [, saved, result] = await Promise.all([
     // Also add them to the CRM. Best-effort: the email and Supabase save below don't depend on it.
-    sendLeadToCrm({
-      firstName: values.firstName,
-      lastName: values.lastName,
-      email: values.email,
-      phone: values.phone || undefined,
-      source: "Contact card",
-      tags: ["Contact card"],
-      form: "heyjasminebrown.com/contact",
-    }),
+    sendFormToCrm({ path: "/contact", ...values }),
     saveLead({
       source: "Contact card",
       name,

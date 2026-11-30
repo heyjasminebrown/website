@@ -2,6 +2,7 @@
 
 import { site } from "@/content/site";
 import { getLeadMagnet, loanQuiz, scoreQuiz } from "@/content/lead-magnets";
+import { sendFormToCrm } from "@/lib/crm";
 import { saveLead } from "@/lib/leads";
 import { sendEmail, sendFailureMessage } from "@/lib/send-email";
 
@@ -70,6 +71,8 @@ export async function claimFreebie(_prev: FreebieState, formData: FormData): Pro
       text: [...lead, "", ...quizText].join("\n"),
       replyTo: values.email,
     }),
+    // Best-effort; the save and email above don't depend on it.
+    sendFormToCrm({ path: `/free/${magnet.slug}`, name: values.name, email: values.email, phone: values.phone }),
   ]);
   const success: FreebieState = {
     status: "success",

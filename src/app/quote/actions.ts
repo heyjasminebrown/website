@@ -11,6 +11,7 @@ import {
   type QuoteField,
 } from "@/content/quote";
 import { site } from "@/content/site";
+import { sendFormToCrm } from "@/lib/crm";
 import { saveLead } from "@/lib/leads";
 import { sendEmail, sendFailureMessage } from "@/lib/send-email";
 
@@ -132,6 +133,8 @@ async function submitQuote(formData: FormData, broker: boolean): Promise<QuoteSt
       replyTo: values.email,
       to: site.loanLeadsEmail,
     }),
+    // Best-effort; the save and email above don't depend on it.
+    sendFormToCrm({ path: broker ? "/broker" : "/quote", name: values.name, email: values.email, phone: values.phone }),
   ]);
   if (result === "logged") return { status: "success", message: "Dev mode: quote request logged to the server console." };
   // The lead counts as received if it reached either the database or the inbox.

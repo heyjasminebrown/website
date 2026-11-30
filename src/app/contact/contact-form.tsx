@@ -9,11 +9,14 @@ const field =
   "mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 outline-none focus:border-accent focus:ring-2 focus:ring-accent/30";
 
 export function ContactForm({
+  page,
   topic = "General enquiry",
   loanTypes,
   signup,
   submitLabel = "Send message",
 }: {
+  // The page the form is on, e.g. "/subscribe"; it becomes the contact's tag in the CRM.
+  page: string;
   topic?: string;
   loanTypes?: string[];
   signup?: boolean;
@@ -29,6 +32,7 @@ export function ContactForm({
   return (
     <form action={formAction} className="max-w-xl space-y-5">
       <input type="hidden" name="topic" value={topic} />
+      <input type="hidden" name="page" value={page} />
       <div className={signup ? "grid gap-5 sm:grid-cols-2" : "space-y-5"}>
         <div>
           <label htmlFor="name" className="text-sm font-medium">Name</label>

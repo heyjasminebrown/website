@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { site } from "@/content/site";
+import { sendFormToCrm } from "@/lib/crm";
 import { saveLead } from "@/lib/leads";
 import { sendEmail, sendFailureMessage } from "@/lib/send-email";
 
@@ -46,6 +47,8 @@ export async function joinConference(_prev: ConferenceState, formData: FormData)
       // Webinar sign-ups go to Jasmine's own inbox, not the loan leads inbox.
       to: site.email,
     }),
+    // Best-effort; the save and email above don't depend on it.
+    sendFormToCrm({ path: "/conference", ...values }),
   ]);
   // The sign-up counts as received if it reached either the database or the inbox.
   if (result !== "sent" && result !== "logged" && !saved) {

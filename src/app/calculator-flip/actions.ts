@@ -1,6 +1,7 @@
 "use server";
 
 import { site } from "@/content/site";
+import { sendFormToCrm } from "@/lib/crm";
 import { hasDeal, money, parseInputs, percent, underwrite } from "@/lib/flip-calc";
 import { dealSections, escapeHtml, reportHtml, reportText } from "@/lib/deal-report";
 import { saveLead } from "@/lib/leads";
@@ -69,6 +70,8 @@ export async function sendReport(_prev: ReportState, formData: FormData): Promis
       replyTo: values.email,
       to: site.loanLeadsEmail,
     }),
+    // Best-effort; the save and email above don't depend on it.
+    sendFormToCrm({ path: "/calculator-flip", name: values.name, email: values.email, phone: values.phone }),
   ]);
   if (result === "logged") return { status: "success", message: "Dev mode: report logged to the server console." };
   // The lead counts as received if it reached either the database or the inbox.

@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { sendFormToCrm } from "@/lib/crm";
 import { saveLead } from "@/lib/leads";
 import { sendEmail, sendFailureMessage } from "@/lib/send-email";
 import { referralLoanTypes, site } from "@/content/site";
@@ -63,6 +64,8 @@ export async function sendReferral(_prev: ReferralState, formData: FormData): Pr
       replyTo: email || undefined,
       to: site.loanLeadsEmail,
     }),
+    // The person being referred. Best-effort; skipped when no email was given (the CRM needs one).
+    sendFormToCrm({ path: "/referral", firstName, lastName, email, phone }),
   ]);
   // The lead counts as received if it reached either the database or the inbox.
   if (result !== "sent" && result !== "logged" && !saved) {

@@ -8,7 +8,7 @@ export function Subscribe() {
       <div className="mx-auto max-w-xl">
         <h2 className="text-center text-4xl">Get {newsletter.name} in your inbox</h2>
         <p className="mb-8 mt-3 text-center text-lg">{newsletter.intro}</p>
-        <ContactForm topic="Newsletter" signup submitLabel="Subscribe" />
+        <ContactForm page="/blog" topic="Newsletter" signup submitLabel="Subscribe" />
       </div>
     </section>
   );

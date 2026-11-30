@@ -1,7 +1,11 @@
 "use server";
 
+import { sendFormToCrm } from "@/lib/crm";
 import { saveLead } from "@/lib/leads";
 import { sendEmail, sendFailureMessage } from "@/lib/send-email";
+
+// The pages this form appears on (its `page` setting); anything else can't be a real submission's page.
+const PAGES = ["/subscribe", "/blog", "/passiveincome"];
 
 export type ContactState = {
   status: "idle" | "success" | "error";
@@ -42,6 +46,8 @@ export async function sendContact(_prev: ContactState, formData: FormData): Prom
   const [saved, result] = await Promise.all([
     saveLead({ source: topic, name, email, phone: get("phone") || undefined, message: message || undefined, details }),
     sendEmail({ subject: `${topic}: ${name}`, text, replyTo: email }),
+    // Best-effort; the save and email above don't depend on it.
+    PAGES.includes(get("page")) ? sendFormToCrm({ path: get("page"), name, email, phone: get("phone") }) : false,
   ]);
   if (result === "logged") return { status: "success", message: "Dev mode: message logged to the server console." };
   // The lead counts as received if it reached either the database or the inbox.
