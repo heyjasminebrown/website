@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { socialIcons } from "@/components/social-icons";
 import { contactCard as c, fullName } from "@/content/contact-card";
+import { SaveAndShare } from "./save-and-share";
 
 // Jasmine's digital business card, laid out like her Blinq card in the site's colors.
 export const metadata: Metadata = {
@@ -101,14 +102,7 @@ export default function ContactPage() {
             ))}
           </ul>
 
-          <div className="mt-10 text-center">
-            <a
-              href="/contact/jasmine-brown.vcf"
-              className="inline-block rounded-full bg-accent px-12 py-4 text-xl font-bold text-accent-foreground shadow-lg ring-4 ring-accent/15 hover:opacity-90"
-            >
-              Save Contact
-            </a>
-          </div>
+          <SaveAndShare vcardHref="/contact/jasmine-brown.vcf" />
         </div>
       </div>
     </section>
