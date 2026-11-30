@@ -37,6 +37,7 @@ export const nav: NavItem[] = [
   },
   { label: "Events", href: "/events" },
   { label: "Wealthy Notes", href: "/blog" },
+  { label: "Contact", href: "/contact" },
 ];
 
 /** Every page in the menu, dropdowns included, as a flat list (footer, sitemap). */
