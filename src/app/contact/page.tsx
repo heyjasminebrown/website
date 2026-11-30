@@ -54,12 +54,13 @@ export default function ContactPage() {
             sizes="448px"
             className="object-cover"
           />
-          <div className="absolute -bottom-12 right-5 flex h-[4.5rem] w-40 overflow-hidden rounded-lg border-2 border-white bg-white shadow-md">
-            <span className="w-3 bg-cv-green" />
-            <span className="flex flex-1 items-center justify-center text-sm font-semibold tracking-[0.2em] text-cv-green">
-              {c.company.toUpperCase()}
+          {/* Smaller on the narrowest phones so it doesn't overlap the photo. */}
+          <div className="absolute -bottom-10 right-4 flex h-[4.5rem] w-32 overflow-hidden rounded-lg border-2 border-white bg-white shadow-md min-[380px]:-bottom-12 min-[380px]:right-5 min-[380px]:h-20 min-[380px]:w-36 sm:-bottom-14 sm:h-24 sm:w-44">
+            <span className="w-4 bg-cv-green" />
+            <span className="relative flex-1">
+              <Image src="/images/Conventus-Logo.png" alt={c.company} fill sizes="144px" className="object-contain p-2" />
             </span>
-            <span className="w-3 bg-cv-green" />
+            <span className="w-4 bg-cv-green" />
           </div>
         </div>
 
@@ -71,7 +72,7 @@ export default function ContactPage() {
             height={480}
             priority
             sizes="144px"
-            className="-mt-[4.5rem] relative h-36 w-36 rounded-full border-4 border-white shadow-md"
+            className="relative -mt-14 h-28 w-28 rounded-full border-4 border-white shadow-md min-[380px]:-mt-[4.5rem] min-[380px]:h-36 min-[380px]:w-36"
           />
           <h1 className="mt-5 text-4xl">{fullName}</h1>
           <p className="mt-3 text-xl text-muted">
