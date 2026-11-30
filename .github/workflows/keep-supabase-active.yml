@@ -1,0 +1,23 @@
+# Keeps the free Supabase project from being paused for inactivity, independently of Vercel's daily cron.
+# Twice a day it calls the website's /api/keep-alive, which reads one row from the leads table. If the
+# check-in fails, the run fails and GitHub emails the repo owner. Run it by hand from the Actions tab.
+name: Keep Supabase active
+
+on:
+  schedule:
+    - cron: "17 3,15 * * *" # about 11:17 PM and 11:17 AM Atlanta time (EDT); an hour earlier in winter
+  workflow_dispatch:
+
+jobs:
+  check-in:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call the website's check-in
+        env:
+          # Only needed if CRON_SECRET is set in Vercel; add the same value as a repository secret.
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          auth=()
+          if [ -n "$CRON_SECRET" ]; then auth=(-H "Authorization: Bearer $CRON_SECRET"); fi
+          curl --location --fail-with-body --silent --show-error --max-time 60 "${auth[@]}" \
+            https://heyjasminebrown.com/api/keep-alive
