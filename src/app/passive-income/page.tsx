@@ -6,7 +6,7 @@ import { passiveIncome } from "@/content/site";
 export const metadata: Metadata = {
   title: "Passive Income",
   description: passiveIncome.intro,
-  alternates: { canonical: "/passiveincome" },
+  alternates: { canonical: "/passive-income" },
 };
 
 export default function PassiveIncomePage() {
@@ -26,7 +26,7 @@ export default function PassiveIncomePage() {
         ))}
       </section>
       <Section eyebrow="Get started" title="Join the investor list">
-        <ContactForm page="/passiveincome" topic="Passive income investor" submitLabel="I'm interested" />
+        <ContactForm page="/passive-income" topic="Passive income investor" submitLabel="I'm interested" />
         <p className="mt-10 max-w-2xl text-xs text-muted">{passiveIncome.disclaimer}</p>
       </Section>
     </>

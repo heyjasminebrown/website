@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
       { source: "/loan-products", destination: "/conventus", permanent: true },
       { source: "/calculator", destination: "/calculator-flip", permanent: true },
       { source: "/calculator/interest-only", destination: "/calculator-interest-only", permanent: true },
+      { source: "/passiveincome", destination: "/passive-income", permanent: true },
     ];
   },
   // PostHog analytics are sent through this site so ad blockers don't drop them (see instrumentation-client.ts).

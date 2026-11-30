@@ -11,7 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/conference",
     "/contact",
     "/meet",
-    "/passiveincome",
+    "/passive-income",
     "/referral",
     "/free",
     "/subscribe",

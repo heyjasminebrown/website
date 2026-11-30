@@ -5,7 +5,7 @@ import { saveLead } from "@/lib/leads";
 import { sendEmail, sendFailureMessage } from "@/lib/send-email";
 
 // The pages this form appears on (its `page` setting); anything else can't be a real submission's page.
-const PAGES = ["/subscribe", "/blog", "/passiveincome"];
+const PAGES = ["/subscribe", "/blog", "/passive-income"];
 
 export type ContactState = {
   status: "idle" | "success" | "error";
