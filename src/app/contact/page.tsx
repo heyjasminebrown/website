@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: "Contact Jasmine Brown",
   description: `${fullName}, ${c.title} at ${c.company}. Save my contact info to your phone.`,
   alternates: { canonical: "/contact" },
-  openGraph: { images: ["/images/Jasmine-Contact-Profile.jpg"] },
+  openGraph: { images: ["/images/Jasmine-Contact-Headshot.jpg"] },
 };
 
 const icon = "h-5 w-5";
@@ -74,7 +74,7 @@ export default function ContactPage() {
 
         <div className="px-7 pb-10">
           <Image
-            src="/images/Jasmine-Contact-Profile.jpg"
+            src="/images/Jasmine-Contact-Headshot.jpg"
             alt={fullName}
             width={480}
             height={480}
