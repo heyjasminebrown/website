@@ -61,8 +61,16 @@ export default function ContactPage() {
   return (
     <section className="px-4 py-10 sm:py-16">
       <div className="mx-auto max-w-md overflow-hidden rounded-[2rem] bg-white shadow-xl">
-        {/* Cover: swap in Jasmine's Blinq cover photo once it's in /public/images. */}
-        <div className="relative h-52 bg-gradient-to-br from-accent via-[#5a3d63] to-lavender sm:h-56">
+        {/* Cover photo from Jasmine's Blinq card. It's a small, wide image, so the cover stays short to keep it sharp. */}
+        <div className="relative h-40 bg-accent sm:h-44">
+          <Image
+            src="/images/Jasmine-Contact-Cover.jpg"
+            alt=""
+            fill
+            priority
+            sizes="448px"
+            className="object-cover"
+          />
           <div className="absolute -bottom-12 right-5 flex h-[4.5rem] w-40 overflow-hidden rounded-lg border-2 border-white bg-white shadow-md">
             <span className="w-3 bg-cv-green" />
             <span className="flex flex-1 items-center justify-center text-sm font-semibold tracking-[0.2em] text-cv-green">
