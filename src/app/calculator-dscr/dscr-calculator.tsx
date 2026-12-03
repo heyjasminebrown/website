@@ -112,6 +112,12 @@ export function DscrCalculator() {
         </div>
 
         <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
+          {ready && (
+            <dl className="flex justify-between gap-4 rounded-2xl border border-border bg-surface px-5 py-3 text-sm">
+              <dt className="text-muted">Loan amount</dt>
+              <dd className="text-right tabular-nums">{money(r.loan)}</dd>
+            </dl>
+          )}
           <div className="rounded-2xl bg-accent p-6 text-blush">
             <p className="text-sm uppercase tracking-wider opacity-80">Monthly payment</p>
             {ready ? (
@@ -160,26 +166,23 @@ export function DscrCalculator() {
             </div>
           )}
 
-          {ready && (
-            <dl className="divide-y divide-border rounded-2xl border border-border bg-surface text-sm">
-              {[
-                ["Loan amount", money(r.loan)],
-                ["Total interest over 30 years", money(r.totalInterest)],
-                ["Total of principal & interest", money(r.loan + r.totalInterest)],
-              ].map(([label, value]) => (
-                <div key={label} className="flex justify-between gap-4 px-5 py-3">
-                  <dt className="text-muted">{label}</dt>
-                  <dd className="text-right tabular-nums">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
         </aside>
       </div>
 
       {ready && (
         <details className="rounded-2xl border border-border bg-surface p-5">
           <summary className="cursor-pointer font-display text-xl">Amortization schedule</summary>
+          <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+            {[
+              ["Total interest over 30 years", money(r.totalInterest)],
+              ["Total of principal & interest", money(r.loan + r.totalInterest)],
+            ].map(([label, value]) => (
+              <div key={label} className="rounded-xl bg-background px-4 py-3">
+                <dt className="text-muted">{label}</dt>
+                <dd className="mt-1 font-display text-2xl tabular-nums">{value}</dd>
+              </div>
+            ))}
+          </dl>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[480px] text-right text-sm tabular-nums">
               <thead className="text-muted">
