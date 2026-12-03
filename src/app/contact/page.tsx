@@ -10,7 +10,7 @@ const previewTitle = { absolute: "Contact Jasmine Brown • Hard Money Lender & 
 
 export const metadata: Metadata = {
   title: "Contact Jasmine Brown",
-  description: `${fullName}, Hard Money Lender & Investor. Save my contact info to your phone.`,
+  description: `${c.firstName} ${c.lastName}, Hard Money Lender & Investor. Save my contact info to your phone.`,
   alternates: { canonical: "/contact" },
   openGraph: { title: previewTitle, images: ["/images/Jasmine-Contact-Headshot.jpg"] },
   twitter: { card: "summary_large_image", title: previewTitle },
