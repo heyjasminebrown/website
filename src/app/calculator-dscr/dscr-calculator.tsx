@@ -105,6 +105,21 @@ export function DscrCalculator() {
                     </span>
                   </label>
                 ))}
+                {s.title === "The loan" && (
+                  // Worked out from the price and down payment, so it can't be typed in.
+                  <label className="block text-sm">
+                    <span className="mb-1 block">Loan amount</span>
+                    <span className="relative block">
+                      <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted">$</span>
+                      <input
+                        readOnly
+                        tabIndex={-1}
+                        value={r.loan ? format(r.loan, "$") : ""}
+                        className={`${field} bg-background pl-7 text-muted`}
+                      />
+                    </span>
+                  </label>
+                )}
               </div>
             </fieldset>
           ))}
@@ -112,12 +127,6 @@ export function DscrCalculator() {
         </div>
 
         <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
-          {ready && (
-            <dl className="flex justify-between gap-4 rounded-2xl border border-border bg-surface px-5 py-3 text-sm">
-              <dt className="text-muted">Loan amount</dt>
-              <dd className="text-right tabular-nums">{money(r.loan)}</dd>
-            </dl>
-          )}
           <div className="rounded-2xl bg-accent p-6 text-blush">
             <p className="text-sm uppercase tracking-wider opacity-80">Monthly payment</p>
             {ready ? (
