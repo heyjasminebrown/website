@@ -33,6 +33,7 @@ export const nav: NavItem[] = [
     children: [
       { label: "Fix and Flip Calculator", href: "/calculator-flip" },
       { label: "Interest Only Payment Calculator", href: "/calculator-interest-only" },
+      { label: "DSCR Mortgage Calculator", href: "/calculator-dscr" },
     ],
   },
   { label: "Events", href: "/events" },
