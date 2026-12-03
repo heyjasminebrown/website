@@ -81,101 +81,104 @@ export function DscrCalculator() {
   const parts = SEGMENTS.map((s) => ({ ...s, value: r[s.key] })).filter((s) => s.value > 0);
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1fr_400px]">
-      <div className="space-y-8">
-        {sections.map((s) => (
-          <fieldset key={s.title} className="rounded-2xl border border-border bg-surface/60 p-5 sm:p-6">
-            <legend className="px-1 font-display text-xl">{s.title}</legend>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {s.fields.map(([key, label, unit]) => (
-                <label key={key} className="block text-sm">
-                  <span className="mb-1 block">{label}</span>
-                  <span className="relative block">
-                    {unit === "$" && <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted">$</span>}
-                    <input
-                      inputMode="decimal"
-                      value={raw[key]}
-                      onChange={(e) => update(key, e.target.value)}
-                      onBlur={() => raw[key].trim() && setRaw((cur) => ({ ...cur, [key]: format(toNumber(cur[key]), unit) }))}
-                      className={`${field} ${unit === "$" ? "pl-7" : "pr-10"}`}
-                    />
-                    {unit === "%" && <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-muted">%</span>}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        ))}
-        <p className="text-sm text-muted">Payments are based on a {TERM_YEARS}-year fixed-rate loan.</p>
-      </div>
-
-      <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
-        <div className="rounded-2xl bg-accent p-6 text-blush">
-          <p className="text-sm uppercase tracking-wider opacity-80">Monthly payment</p>
-          {ready ? (
-            <>
-              <p className="mt-1 font-display text-5xl">
-                {cents(r.monthlyPayment)}
-                <span className="text-2xl">/mo</span>
-              </p>
-              <p className="mt-3 text-lg">
-                DSCR <span className="font-display text-3xl">{r.dscr ? r.dscr.toFixed(2) : "—"}</span>
-              </p>
-              {!r.dscr && <p className="mt-1 text-sm opacity-80">Enter the monthly rent to see the DSCR.</p>}
-            </>
-          ) : (
-            <p className="mt-2 text-lg">Enter the purchase price and interest rate to see your monthly payment.</p>
-          )}
+    <div className="space-y-10">
+      {/* The results panel stays in view while scrolling this grid only, so it never slides over the schedule below. */}
+      <div className="grid gap-10 lg:grid-cols-[1fr_400px]">
+        <div className="space-y-8">
+          {sections.map((s) => (
+            <fieldset key={s.title} className="rounded-2xl border border-border bg-surface/60 p-5 sm:p-6">
+              <legend className="px-1 font-display text-xl">{s.title}</legend>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {s.fields.map(([key, label, unit]) => (
+                  <label key={key} className="block text-sm">
+                    <span className="mb-1 block">{label}</span>
+                    <span className="relative block">
+                      {unit === "$" && <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted">$</span>}
+                      <input
+                        inputMode="decimal"
+                        value={raw[key]}
+                        onChange={(e) => update(key, e.target.value)}
+                        onBlur={() => raw[key].trim() && setRaw((cur) => ({ ...cur, [key]: format(toNumber(cur[key]), unit) }))}
+                        className={`${field} ${unit === "$" ? "pl-7" : "pr-10"}`}
+                      />
+                      {unit === "%" && <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-muted">%</span>}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ))}
+          <p className="text-sm text-muted">Payments are based on a {TERM_YEARS}-year fixed-rate loan.</p>
         </div>
 
-        {ready && (
-          <div className="rounded-2xl border border-border bg-surface p-5">
-            <p className="text-sm font-medium">Payment breakdown</p>
-            {/* One bar, split by share of the monthly payment; the rows below carry the labels and amounts. */}
-            <div className="mt-3 flex h-4 gap-0.5 overflow-hidden rounded" role="img" aria-label="Monthly payment breakdown">
-              {parts.map((p) => (
-                <span
-                  key={p.key}
-                  title={`${p.label}: ${cents(p.value)}/mo`}
-                  className="h-full transition-opacity hover:opacity-80"
-                  style={{ width: `${(p.value / r.monthlyPayment) * 100}%`, background: p.color }}
-                />
-              ))}
+        <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
+          <div className="rounded-2xl bg-accent p-6 text-blush">
+            <p className="text-sm uppercase tracking-wider opacity-80">Monthly payment</p>
+            {ready ? (
+              <>
+                <p className="mt-1 font-display text-5xl">
+                  {cents(r.monthlyPayment)}
+                  <span className="text-2xl">/mo</span>
+                </p>
+                <p className="mt-3 text-lg">
+                  DSCR <span className="font-display text-3xl">{r.dscr ? r.dscr.toFixed(2) : "—"}</span>
+                </p>
+                {!r.dscr && <p className="mt-1 text-sm opacity-80">Enter the monthly rent to see the DSCR.</p>}
+              </>
+            ) : (
+              <p className="mt-2 text-lg">Enter the purchase price and interest rate to see your monthly payment.</p>
+            )}
+          </div>
+
+          {ready && (
+            <div className="rounded-2xl border border-border bg-surface p-5">
+              <p className="text-sm font-medium">Payment breakdown</p>
+              {/* One bar, split by share of the monthly payment; the rows below carry the labels and amounts. */}
+              <div className="mt-3 flex h-4 gap-0.5 overflow-hidden rounded" role="img" aria-label="Monthly payment breakdown">
+                {parts.map((p) => (
+                  <span
+                    key={p.key}
+                    title={`${p.label}: ${cents(p.value)}/mo`}
+                    className="h-full transition-opacity hover:opacity-80"
+                    style={{ width: `${(p.value / r.monthlyPayment) * 100}%`, background: p.color }}
+                  />
+                ))}
+              </div>
+              <dl className="mt-4 space-y-2 text-sm">
+                {parts.map((p) => (
+                  <div key={p.key} className="flex items-center justify-between gap-4">
+                    <dt className="flex items-center gap-2">
+                      <span aria-hidden className="h-3 w-3 shrink-0 rounded-sm" style={{ background: p.color }} />
+                      {p.label}
+                    </dt>
+                    <dd className="tabular-nums">
+                      {cents(p.value)} <span className="text-muted">({Math.round((p.value / r.monthlyPayment) * 100)}%)</span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </div>
-            <dl className="mt-4 space-y-2 text-sm">
-              {parts.map((p) => (
-                <div key={p.key} className="flex items-center justify-between gap-4">
-                  <dt className="flex items-center gap-2">
-                    <span aria-hidden className="h-3 w-3 shrink-0 rounded-sm" style={{ background: p.color }} />
-                    {p.label}
-                  </dt>
-                  <dd className="tabular-nums">
-                    {cents(p.value)} <span className="text-muted">({Math.round((p.value / r.monthlyPayment) * 100)}%)</span>
-                  </dd>
+          )}
+
+          {ready && (
+            <dl className="divide-y divide-border rounded-2xl border border-border bg-surface text-sm">
+              {[
+                ["Loan amount", money(r.loan)],
+                ["Total interest over 30 years", money(r.totalInterest)],
+                ["Total of principal & interest", money(r.loan + r.totalInterest)],
+              ].map(([label, value]) => (
+                <div key={label} className="flex justify-between gap-4 px-5 py-3">
+                  <dt className="text-muted">{label}</dt>
+                  <dd className="text-right tabular-nums">{value}</dd>
                 </div>
               ))}
             </dl>
-          </div>
-        )}
-
-        {ready && (
-          <dl className="divide-y divide-border rounded-2xl border border-border bg-surface text-sm">
-            {[
-              ["Loan amount", money(r.loan)],
-              ["Total interest over 30 years", money(r.totalInterest)],
-              ["Total of principal & interest", money(r.loan + r.totalInterest)],
-            ].map(([label, value]) => (
-              <div key={label} className="flex justify-between gap-4 px-5 py-3">
-                <dt className="text-muted">{label}</dt>
-                <dd className="text-right tabular-nums">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-      </aside>
+          )}
+        </aside>
+      </div>
 
       {ready && (
-        <details className="rounded-2xl border border-border bg-surface p-5 lg:col-span-2">
+        <details className="rounded-2xl border border-border bg-surface p-5">
           <summary className="cursor-pointer font-display text-xl">Amortization schedule</summary>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[480px] text-right text-sm tabular-nums">
