@@ -5,16 +5,15 @@ import { contactCard as c, fullName } from "@/content/contact-card";
 import { SaveAndShare } from "./save-and-share";
 
 // Jasmine's digital business card, laid out like her Blinq card in the site's colors.
+// The link preview (when the page is texted or shared) has its own title; the browser tab keeps the one below.
+const previewTitle = { absolute: "Contact Jasmine Brown • Hard Money Lender & Investor" };
+
 export const metadata: Metadata = {
   title: "Contact Jasmine Brown",
-  description: `${fullName}, ${c.title} at ${c.company}. Save my contact info to your phone.`,
+  description: `${fullName}, Hard Money Lender & Investor. Save my contact info to your phone.`,
   alternates: { canonical: "/contact" },
-  // The link preview (when the page is texted or shared) has its own title; the browser tab keeps the one above.
-  openGraph: {
-    title: { absolute: "Contact Jasmine Brown • Hard Money Lender" },
-    images: ["/images/Jasmine-Contact-Headshot.jpg"],
-  },
-  twitter: { card: "summary_large_image", title: { absolute: "Contact Jasmine Brown • Hard Money Lender" } },
+  openGraph: { title: previewTitle, images: ["/images/Jasmine-Contact-Headshot.jpg"] },
+  twitter: { card: "summary_large_image", title: previewTitle },
 };
 
 const icon = "h-5 w-5";
