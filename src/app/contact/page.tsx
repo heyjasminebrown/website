@@ -9,7 +9,12 @@ export const metadata: Metadata = {
   title: "Contact Jasmine Brown",
   description: `${fullName}, ${c.title} at ${c.company}. Save my contact info to your phone.`,
   alternates: { canonical: "/contact" },
-  openGraph: { images: ["/images/Jasmine-Contact-Headshot.jpg"] },
+  // The link preview (when the page is texted or shared) has its own title; the browser tab keeps the one above.
+  openGraph: {
+    title: { absolute: "Contact Jasmine Brown • Hard Money Lender" },
+    images: ["/images/Jasmine-Contact-Headshot.jpg"],
+  },
+  twitter: { card: "summary_large_image", title: { absolute: "Contact Jasmine Brown • Hard Money Lender" } },
 };
 
 const icon = "h-5 w-5";
