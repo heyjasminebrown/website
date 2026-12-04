@@ -123,7 +123,6 @@ export function DscrCalculator() {
               </div>
             </fieldset>
           ))}
-          <p className="text-sm text-muted">Payments are based on a {TERM_YEARS}-year fixed-rate loan.</p>
         </div>
 
         <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
@@ -175,20 +174,21 @@ export function DscrCalculator() {
             </div>
           )}
 
+          <p className="text-sm text-muted">Payments are based on a {TERM_YEARS}-year fixed-rate loan.</p>
         </aside>
       </div>
 
       {ready && (
         <details className="rounded-2xl border border-border bg-surface p-5">
           <summary className="cursor-pointer font-display text-xl">Amortization schedule</summary>
-          <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+          <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-1 text-sm">
             {[
               ["Total interest over 30 years", money(r.totalInterest)],
               ["Total of principal & interest", money(r.loan + r.totalInterest)],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-xl bg-background px-4 py-3">
-                <dt className="text-muted">{label}</dt>
-                <dd className="mt-1 font-display text-2xl tabular-nums">{value}</dd>
+              <div key={label} className="flex gap-2">
+                <dt className="text-muted">{label}:</dt>
+                <dd className="tabular-nums">{value}</dd>
               </div>
             ))}
           </dl>
