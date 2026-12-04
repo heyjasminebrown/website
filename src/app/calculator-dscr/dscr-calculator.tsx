@@ -7,6 +7,9 @@ import { mortgage, TERM_YEARS } from "@/lib/mortgage-calc";
 type Key = "price" | "downPayment" | "downPct" | "rate" | "monthlyRent" | "monthlyTaxes" | "monthlyInsurance" | "monthlyHoa";
 type Unit = "$" | "%";
 
+// Left blank, these count as $0; their labels say so.
+const OPTIONAL: Key[] = ["monthlyHoa"];
+
 const sections: { title: string; fields: [Key, string, Unit][] }[] = [
   {
     title: "The loan",
@@ -91,7 +94,10 @@ export function DscrCalculator() {
               <div className="grid gap-4 sm:grid-cols-2">
                 {s.fields.map(([key, label, unit]) => (
                   <label key={key} className="block text-sm">
-                    <span className="mb-1 block">{label}</span>
+                    <span className="mb-1 block">
+                      {label}
+                      {OPTIONAL.includes(key) && <span className="text-muted"> (optional)</span>}
+                    </span>
                     <span className="relative block">
                       {unit === "$" && <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted">$</span>}
                       <input
