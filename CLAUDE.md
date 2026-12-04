@@ -14,3 +14,10 @@ the Open Graph image, title and description) and get her approval before it goes
 site, run `node scripts/link-preview.mjs http://localhost:3000/<page> <out.png>`, and send her the picture
 along with the exact title and description. Set the preview with `openGraph` (and `twitter`) in the page's
 metadata; use `title: { absolute: "..." }` there when the preview title should differ from the browser tab.
+
+## Calculator wording
+
+Keep the calculators (/calculator-flip, /calculator-interest-only, /calculator-dscr) reading the same: field
+labels, section titles and result labels in sentence case ("Long-term rent", "Property taxes", "Payment
+breakdown"); page headings in title case ("DSCR Mortgage Calculator"). When Jasmine supplies wording in
+another case, match the existing style and mention it.

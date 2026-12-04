@@ -23,7 +23,7 @@ const sections: { title: string; fields: [Key, string, Unit][] }[] = [
   {
     title: "Rent & expenses (monthly)",
     fields: [
-      ["monthlyRent", "Long-Term Rent", "$"],
+      ["monthlyRent", "Long-term rent", "$"],
       ["monthlyHoa", "HOA dues", "$"],
       ["monthlyTaxes", "Property taxes", "$"],
       ["monthlyInsurance", "Insurance", "$"],
@@ -135,7 +135,7 @@ export function DscrCalculator() {
                 <p className="mt-3 text-lg">
                   DSCR <span className="font-display text-3xl">{r.dscr ? r.dscr.toFixed(2) : "—"}</span>
                 </p>
-                {!r.dscr && <p className="mt-1 text-sm opacity-80">Enter the monthly rent to see the DSCR.</p>}
+                {!r.dscr && <p className="mt-1 text-sm opacity-80">Enter the long-term rent to see the DSCR.</p>}
               </>
             ) : (
               <p className="mt-2 text-lg">Enter the purchase price and interest rate to see your monthly payment.</p>
