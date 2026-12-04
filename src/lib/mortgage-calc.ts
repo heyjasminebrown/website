@@ -9,8 +9,8 @@ export type MortgageInputs = {
   downPayment: number;
   rate: number; // whole-number percent, 7.5 = 7.5%
   monthlyRent: number;
-  yearlyTaxes: number;
-  yearlyInsurance: number;
+  monthlyTaxes: number;
+  monthlyInsurance: number;
   monthlyHoa: number;
 };
 
@@ -21,8 +21,8 @@ export function mortgage(i: MortgageInputs) {
   const months = TERM_YEARS * 12;
   const r = i.rate / 100 / 12;
   const principalAndInterest = r === 0 ? loan / months : (loan * r) / (1 - (1 + r) ** -months);
-  const taxes = i.yearlyTaxes / 12;
-  const insurance = i.yearlyInsurance / 12;
+  const taxes = i.monthlyTaxes;
+  const insurance = i.monthlyInsurance;
   const monthlyPayment = principalAndInterest + taxes + insurance + i.monthlyHoa;
   const dscr = monthlyPayment > 0 && i.monthlyRent > 0 ? i.monthlyRent / monthlyPayment : undefined;
 

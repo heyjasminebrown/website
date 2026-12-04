@@ -4,7 +4,7 @@ import { useState } from "react";
 import { money } from "@/lib/flip-calc";
 import { mortgage, TERM_YEARS } from "@/lib/mortgage-calc";
 
-type Key = "price" | "downPayment" | "downPct" | "rate" | "monthlyRent" | "yearlyTaxes" | "yearlyInsurance" | "monthlyHoa";
+type Key = "price" | "downPayment" | "downPct" | "rate" | "monthlyRent" | "monthlyTaxes" | "monthlyInsurance" | "monthlyHoa";
 type Unit = "$" | "%";
 
 const sections: { title: string; fields: [Key, string, Unit][] }[] = [
@@ -18,12 +18,12 @@ const sections: { title: string; fields: [Key, string, Unit][] }[] = [
     ],
   },
   {
-    title: "Rent & monthly costs",
+    title: "Rent & expenses (monthly)",
     fields: [
-      ["monthlyRent", "Monthly rent", "$"],
-      ["monthlyHoa", "HOA dues (monthly)", "$"],
-      ["yearlyTaxes", "Property taxes (yearly)", "$"],
-      ["yearlyInsurance", "Insurance (yearly)", "$"],
+      ["monthlyRent", "Rent", "$"],
+      ["monthlyHoa", "HOA dues", "$"],
+      ["monthlyTaxes", "Property taxes", "$"],
+      ["monthlyInsurance", "Insurance", "$"],
     ],
   },
 ];
@@ -53,8 +53,8 @@ export function DscrCalculator() {
     downPct: "20",
     rate: "",
     monthlyRent: "",
-    yearlyTaxes: "",
-    yearlyInsurance: "",
+    monthlyTaxes: "",
+    monthlyInsurance: "",
     monthlyHoa: "",
   });
   const n = (k: Key) => toNumber(raw[k]);
@@ -73,8 +73,8 @@ export function DscrCalculator() {
     downPayment: n("downPayment"),
     rate: n("rate"),
     monthlyRent: n("monthlyRent"),
-    yearlyTaxes: n("yearlyTaxes"),
-    yearlyInsurance: n("yearlyInsurance"),
+    monthlyTaxes: n("monthlyTaxes"),
+    monthlyInsurance: n("monthlyInsurance"),
     monthlyHoa: n("monthlyHoa"),
   });
   const ready = r.loan > 0 && n("rate") > 0;
