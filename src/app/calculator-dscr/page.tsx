@@ -11,8 +11,7 @@ export const metadata: Metadata = {
 export default function DscrCalculatorPage() {
   return (
     <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-      <p className="text-sm uppercase tracking-wider text-muted">Free tool</p>
-      <h1 className="mt-2 text-4xl sm:text-5xl">DSCR Mortgage Calculator</h1>
+      <h1 className="text-4xl sm:text-5xl">DSCR Mortgage Calculator</h1>
       <p className="mt-4 max-w-2xl text-lg text-muted">
         See the monthly payment on your rental property, including taxes, insurance and HOA, and the DSCR your rent
         covers.
