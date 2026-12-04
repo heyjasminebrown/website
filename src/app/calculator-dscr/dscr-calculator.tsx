@@ -23,7 +23,7 @@ const sections: { title: string; fields: [Key, string, Unit][] }[] = [
   {
     title: "Rent & expenses (monthly)",
     fields: [
-      ["monthlyRent", "Rent", "$"],
+      ["monthlyRent", "Long-Term Rent", "$"],
       ["monthlyHoa", "HOA dues", "$"],
       ["monthlyTaxes", "Property taxes", "$"],
       ["monthlyInsurance", "Insurance", "$"],
