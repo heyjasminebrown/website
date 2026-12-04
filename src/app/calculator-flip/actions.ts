@@ -1,17 +1,13 @@
 "use server";
 
+import type { ReportState } from "@/components/pre-approval-form";
 import { site } from "@/content/site";
 import { sendFormToCrm } from "@/lib/crm";
 import { hasDeal, money, parseInputs, percent, underwrite } from "@/lib/flip-calc";
-import { dealSections, escapeHtml, reportHtml, reportText } from "@/lib/deal-report";
+import { dealSections, escapeHtml, flipHeadline, reportHtml, reportText } from "@/lib/deal-report";
 import { saveLead } from "@/lib/leads";
 import { sendEmail, sendFailureMessage } from "@/lib/send-email";
 
-export type ReportState = {
-  status: "idle" | "success" | "error";
-  message: string;
-  values?: Record<string, string>;
-};
 
 export async function sendReport(_prev: ReportState, formData: FormData): Promise<ReportState> {
   // Honeypot: bots fill in every field, people never see this one.
@@ -33,7 +29,8 @@ export async function sendReport(_prev: ReportState, formData: FormData): Promis
   }
   const r = underwrite(i);
   const sections = dealSections(i, r);
-  const report = reportText(r, sections);
+  const headline = flipHeadline(r);
+  const report = reportText(headline, sections);
   const firstName = values.name.split(" ")[0];
 
   const lead = `Name: ${values.name}\nEmail: ${values.email}\nPhone: ${values.phone}`;
@@ -55,6 +52,7 @@ export async function sendReport(_prev: ReportState, formData: FormData): Promis
       subject: `Calculator lead: ${values.name} (${money(r.profit)} net profit deal)`,
       text: `${lead}\n\n${report}`,
       html: reportHtml({
+        title: "Fix & flip deal analysis",
         preheader: `${values.name} ran a deal: ${money(r.profit)} net profit, ${percent(r.roi)} ROI`,
         top: `
           <p style="margin:0 0 4px;font-size:24px;">New calculator lead</p>
@@ -64,7 +62,7 @@ export async function sendReport(_prev: ReportState, formData: FormData): Promis
             <a href="tel:${escapeHtml(values.phone.replace(/[^\d+]/g, ""))}" style="color:#34223a;">${escapeHtml(values.phone)}</a>
           </p>
           <p style="margin:12px 0 0;font-size:14px;color:#6b5a70;">Reply to this email to reach them directly.</p>`,
-        r,
+        headline,
         sections,
       }),
       replyTo: values.email,
@@ -97,6 +95,7 @@ export async function sendReport(_prev: ReportState, formData: FormData): Promis
       "These figures are estimates for illustration only and are not a loan offer or commitment to lend.",
     ].join("\n"),
     html: reportHtml({
+      title: "Fix & flip deal analysis",
       preheader: `Your deal: ${money(r.profit)} net profit, ${percent(r.roi)} ROI`,
       top: `
         <p style="margin:0 0 12px;font-size:24px;">Hi ${escapeHtml(firstName)},</p>
@@ -104,7 +103,7 @@ export async function sendReport(_prev: ReportState, formData: FormData): Promis
           Thanks for running your deal through my fix &amp; flip calculator! Here are your numbers.
           Ready to talk about funding it? Reply to this email or tap the button below.
         </p>`,
-      r,
+      headline,
       sections,
       cta: {
         label: "Let's talk about funding",

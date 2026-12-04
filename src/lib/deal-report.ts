@@ -1,9 +1,19 @@
-// Turns a calculator deal into the emailed report, as both branded HTML and a plain-text fallback.
+// Turns a calculator's numbers into the emailed report, as both branded HTML and a plain-text fallback.
+// Each calculator supplies its own headline (the big number up top) and sections.
 import { site } from "@/content/site";
 import { money, percent, type FlipInputs, type FlipResult } from "@/lib/flip-calc";
 
-type Row = { label: string; value: string; note?: string; total?: boolean };
-type Section = { title: string; rows: Row[] };
+export type Row = { label: string; value: string; note?: string; total?: boolean };
+export type Section = { title: string; rows: Row[] };
+/** The big number at the top of the report, e.g. Net profit $42,000 with ROI 18.5% beneath it. */
+export type Headline = { label: string; value: string; negative?: boolean; sub?: { label: string; value: string } };
+
+export const flipHeadline = (r: FlipResult): Headline => ({
+  label: "Net profit",
+  value: money(r.profit),
+  negative: r.profit < 0,
+  sub: { label: "ROI", value: percent(r.roi) },
+});
 
 const points = (n: number) => `${n} point${n === 1 ? "" : "s"}`;
 
@@ -64,10 +74,10 @@ export function dealSections(i: FlipInputs, r: FlipResult): Section[] {
   ];
 }
 
-export function reportText(r: FlipResult, sections: Section[]) {
+export function reportText(headline: Headline, sections: Section[]) {
   return [
-    `Net profit: ${money(r.profit)}`,
-    `ROI: ${percent(r.roi)}`,
+    `${headline.label}: ${headline.value}`,
+    ...(headline.sub ? [`${headline.sub.label}: ${headline.sub.value}`] : []),
     ...sections.flatMap((s) => [
       "",
       s.title.toUpperCase(),
@@ -103,20 +113,22 @@ function sectionHtml(s: Section) {
 
 /** Branded HTML email. `top` is trusted HTML placed above the numbers (escape anything user-supplied). */
 export function reportHtml({
+  title,
   preheader,
   top,
-  r,
+  headline,
   sections,
   cta,
 }: {
+  title: string;
   preheader: string;
   top: string;
-  r: FlipResult;
+  headline: Headline;
   sections: Section[];
   cta?: { label: string; href: string };
 }) {
   return `<!doctype html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fix &amp; flip deal analysis</title></head>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title></head>
 <body style="margin:0;padding:0;background:${C.page};">
 <span style="display:none;max-height:0;overflow:hidden;opacity:0;">${escape(preheader)}</span>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.page};">
@@ -130,9 +142,9 @@ export function reportHtml({
       ${top}
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:24px;background:${C.plum};border-radius:12px;">
         <tr><td style="padding:24px;">
-          <p style="margin:0;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${C.blush};opacity:.8;">Net profit</p>
-          <p style="margin:6px 0 0;font-size:40px;line-height:1.1;color:${r.profit < 0 ? C.loss : C.blush};">${escape(money(r.profit))}</p>
-          <p style="margin:10px 0 0;font-size:16px;color:${C.blush};">ROI <span style="font-size:22px;">${escape(percent(r.roi))}</span></p>
+          <p style="margin:0;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${C.blush};opacity:.8;">${escape(headline.label)}</p>
+          <p style="margin:6px 0 0;font-size:40px;line-height:1.1;color:${headline.negative ? C.loss : C.blush};">${escape(headline.value)}</p>
+          ${headline.sub ? `<p style="margin:10px 0 0;font-size:16px;color:${C.blush};">${escape(headline.sub.label)} <span style="font-size:22px;">${escape(headline.sub.value)}</span></p>` : ""}
         </td></tr>
       </table>
       ${sections.map(sectionHtml).join("")}

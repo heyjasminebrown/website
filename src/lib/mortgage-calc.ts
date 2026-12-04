@@ -43,3 +43,28 @@ export function mortgage(i: MortgageInputs) {
 
   return { loan, months, principalAndInterest, taxes, insurance, hoa: i.monthlyHoa, monthlyPayment, dscr, schedule, totalInterest };
 }
+
+export type MortgageResult = ReturnType<typeof mortgage>;
+
+const INPUT_KEYS: (keyof MortgageInputs)[] = [
+  "price",
+  "downPayment",
+  "rate",
+  "monthlyRent",
+  "monthlyTaxes",
+  "monthlyInsurance",
+  "monthlyHoa",
+];
+
+/** Reads the calculator's numbers from a submitted form; anything missing or invalid counts as 0. */
+export function parseMortgageInputs(get: (key: string) => unknown): MortgageInputs {
+  return Object.fromEntries(
+    INPUT_KEYS.map((key) => {
+      const n = Number(String(get(key) ?? "").replace(/[$,%\s]/g, ""));
+      return [key, Number.isFinite(n) && n >= 0 && n < 1e10 ? n : 0];
+    }),
+  ) as MortgageInputs;
+}
+
+/** Enough to work out a payment: a loan to pay off and a rate. */
+export const hasLoan = (i: MortgageInputs) => i.price - i.downPayment > 0 && i.rate > 0;

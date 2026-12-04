@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { PreApprovalForm } from "@/components/pre-approval-form";
 import { money } from "@/lib/flip-calc";
 import { mortgage, TERM_YEARS } from "@/lib/mortgage-calc";
+import { sendDscrReport } from "./actions";
 
 type Key = "price" | "downPayment" | "downPct" | "rate" | "monthlyRent" | "monthlyTaxes" | "monthlyInsurance" | "monthlyHoa";
 type Unit = "$" | "%";
@@ -173,6 +175,19 @@ export function DscrCalculator() {
           )}
 
           <p className="text-sm text-muted">Payments are based on a {TERM_YEARS}-year fixed-rate loan.</p>
+
+          <PreApprovalForm
+            action={sendDscrReport}
+            inputs={{
+              price: n("price"),
+              downPayment: n("downPayment"),
+              rate: n("rate"),
+              monthlyRent: n("monthlyRent"),
+              monthlyTaxes: n("monthlyTaxes"),
+              monthlyInsurance: n("monthlyInsurance"),
+              monthlyHoa: n("monthlyHoa"),
+            }}
+          />
         </aside>
       </div>
 
