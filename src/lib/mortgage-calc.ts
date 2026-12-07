@@ -1,5 +1,6 @@
 // Mortgage math for /calculator-mortgage: a fixed-rate loan paid off in equal monthly payments over the chosen
-// term, plus the property's monthly taxes, insurance and HOA. DSCR is monthly rent ÷ that full monthly payment.
+// term, plus the property's monthly taxes, insurance, HOA and PMI. DSCR is monthly rent ÷ the payment without PMI,
+// since DSCR loans don't carry PMI.
 
 // The loan terms visitors can pick, longest first; the first is the default.
 export const TERMS = [30, 20, 15, 10] as const;
@@ -15,6 +16,7 @@ export type MortgageInputs = {
   monthlyTaxes: number;
   monthlyInsurance: number;
   monthlyHoa: number;
+  monthlyPmi: number;
 };
 
 export type AmortizationYear = { year: number; principal: number; interest: number; balance: number };
@@ -27,8 +29,10 @@ export function mortgage(i: MortgageInputs) {
   const principalAndInterest = r === 0 ? loan / months : (loan * r) / (1 - (1 + r) ** -months);
   const taxes = i.monthlyTaxes;
   const insurance = i.monthlyInsurance;
-  const monthlyPayment = principalAndInterest + taxes + insurance + i.monthlyHoa;
-  const dscr = monthlyPayment > 0 && i.monthlyRent > 0 ? i.monthlyRent / monthlyPayment : undefined;
+  const monthlyPayment = principalAndInterest + taxes + insurance + i.monthlyHoa + i.monthlyPmi;
+  // What DSCR divides into: everything but PMI.
+  const dscrPayment = monthlyPayment - i.monthlyPmi;
+  const dscr = dscrPayment > 0 && i.monthlyRent > 0 ? i.monthlyRent / dscrPayment : undefined;
 
   // Year-by-year: what each year's payments put toward principal and interest, and what's left owed.
   const schedule: AmortizationYear[] = [];
@@ -45,7 +49,7 @@ export function mortgage(i: MortgageInputs) {
   }
   const totalInterest = schedule.reduce((sum, y) => sum + y.interest, 0);
 
-  return { loan, termYears, months, principalAndInterest, taxes, insurance, hoa: i.monthlyHoa, monthlyPayment, dscr, schedule, totalInterest };
+  return { loan, termYears, months, principalAndInterest, taxes, insurance, hoa: i.monthlyHoa, pmi: i.monthlyPmi, monthlyPayment, dscrPayment, dscr, schedule, totalInterest };
 }
 
 export type MortgageResult = ReturnType<typeof mortgage>;
@@ -59,6 +63,7 @@ const INPUT_KEYS: (keyof MortgageInputs)[] = [
   "monthlyTaxes",
   "monthlyInsurance",
   "monthlyHoa",
+  "monthlyPmi",
 ];
 
 /** Reads the calculator's numbers from a submitted form; anything missing or invalid counts as 0. */

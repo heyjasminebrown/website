@@ -30,6 +30,7 @@ export function mortgageSections(i: MortgageInputs, r: MortgageResult): Section[
         ...(r.taxes ? [{ label: "Property taxes", value: cents(r.taxes) }] : []),
         ...(r.insurance ? [{ label: "Insurance", value: cents(r.insurance) }] : []),
         ...(r.hoa ? [{ label: "HOA dues", value: cents(r.hoa) }] : []),
+        ...(r.pmi ? [{ label: "PMI", value: cents(r.pmi) }] : []),
         { label: "Monthly payment", value: cents(r.monthlyPayment), total: true },
       ],
     },
@@ -39,7 +40,7 @@ export function mortgageSections(i: MortgageInputs, r: MortgageResult): Section[
             title: "Rent & DSCR",
             rows: [
               { label: "Long-term rent", value: `${money(i.monthlyRent)}/mo` },
-              { label: "DSCR", value: r.dscr.toFixed(2), note: "Monthly rent ÷ monthly payment", total: true },
+              { label: "DSCR", value: r.dscr.toFixed(2), note: r.pmi ? "Monthly rent ÷ monthly payment, not counting PMI" : "Monthly rent ÷ monthly payment", total: true },
             ],
           },
         ]

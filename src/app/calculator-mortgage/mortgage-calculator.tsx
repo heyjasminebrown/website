@@ -6,13 +6,13 @@ import { money } from "@/lib/flip-calc";
 import { DSCR_TERM_YEARS, mortgage, TERMS } from "@/lib/mortgage-calc";
 import { sendMortgageReport } from "./actions";
 
-type Key = "price" | "downPayment" | "downPct" | "rate" | "monthlyRent" | "monthlyTaxes" | "monthlyInsurance" | "monthlyHoa";
+type Key = "price" | "downPayment" | "downPct" | "rate" | "monthlyRent" | "monthlyTaxes" | "monthlyInsurance" | "monthlyHoa" | "monthlyPmi";
 type Unit = "$" | "%";
 
 // Left blank, these count as $0; their labels say so.
-const OPTIONAL: Key[] = ["monthlyRent", "monthlyHoa"];
+const OPTIONAL: Key[] = ["monthlyRent", "monthlyHoa", "monthlyPmi"];
 
-const sections: { title: string; fields: [Key, string, Unit][] }[] = [
+const sections: { title: string; note?: string; fields: [Key, string, Unit][] }[] = [
   {
     title: "The loan",
     fields: [
@@ -23,13 +23,19 @@ const sections: { title: string; fields: [Key, string, Unit][] }[] = [
     ],
   },
   {
-    title: "Rent & expenses (monthly)",
+    // Part of every mortgage payment, rental or not.
+    title: "Monthly expenses",
     fields: [
-      ["monthlyRent", "Long-term rent", "$"],
-      ["monthlyHoa", "HOA dues", "$"],
       ["monthlyTaxes", "Property taxes", "$"],
       ["monthlyInsurance", "Insurance", "$"],
+      ["monthlyHoa", "HOA dues", "$"],
+      ["monthlyPmi", "PMI", "$"],
     ],
+  },
+  {
+    title: "Rental income",
+    note: "Buying a rental? Enter the monthly rent to see the DSCR.",
+    fields: [["monthlyRent", "Long-term rent", "$"]],
   },
 ];
 
@@ -39,6 +45,7 @@ const SEGMENTS = [
   { key: "taxes", label: "Property taxes", color: "#e0703a" },
   { key: "insurance", label: "Insurance", color: "#13a08a" },
   { key: "hoa", label: "HOA dues", color: "#d9a300" },
+  { key: "pmi", label: "PMI", color: "#6cb4e8" },
 ] as const;
 
 const toNumber = (s: string) => {
@@ -61,6 +68,7 @@ export function MortgageCalculator() {
     monthlyTaxes: "",
     monthlyInsurance: "",
     monthlyHoa: "",
+    monthlyPmi: "",
   });
   const [term, setTerm] = useState<number>(TERMS[0]);
   const n = (k: Key) => toNumber(raw[k]);
@@ -83,6 +91,7 @@ export function MortgageCalculator() {
     monthlyTaxes: n("monthlyTaxes"),
     monthlyInsurance: n("monthlyInsurance"),
     monthlyHoa: n("monthlyHoa"),
+    monthlyPmi: n("monthlyPmi"),
   });
   const ready = r.loan > 0 && n("rate") > 0;
   const parts = SEGMENTS.map((s) => ({ ...s, value: r[s.key] })).filter((s) => s.value > 0);
@@ -95,6 +104,7 @@ export function MortgageCalculator() {
           {sections.map((s) => (
             <fieldset key={s.title} className="rounded-2xl border border-border bg-surface/60 p-5 sm:p-6">
               <legend className="px-1 font-display text-xl">{s.title}</legend>
+              {s.note && <p className="mb-4 text-sm text-muted">{s.note}</p>}
               <div className="grid gap-4 sm:grid-cols-2">
                 {s.fields.map(([key, label, unit]) => (
                   <label key={key} className="block text-sm">
@@ -166,7 +176,9 @@ export function MortgageCalculator() {
                   DSCR <span className="font-display text-3xl">{r.dscr ? r.dscr.toFixed(2) : "—"}</span>
                 </p>
                 {r.dscr ? (
-                  <p className="mt-1 text-sm opacity-80">DSCR loans are {DSCR_TERM_YEARS}-year loans.</p>
+                  <p className="mt-1 text-sm opacity-80">
+                    DSCR loans are {DSCR_TERM_YEARS}-year loans{r.pmi ? " and don't carry PMI, so the DSCR leaves it out" : ""}.
+                  </p>
                 ) : (
                   <p className="mt-1 text-sm opacity-80">Enter the rent and expenses to see the DSCR.</p>
                 )}
@@ -219,6 +231,7 @@ export function MortgageCalculator() {
               monthlyTaxes: n("monthlyTaxes"),
               monthlyInsurance: n("monthlyInsurance"),
               monthlyHoa: n("monthlyHoa"),
+              monthlyPmi: n("monthlyPmi"),
             }}
           />
         </aside>
