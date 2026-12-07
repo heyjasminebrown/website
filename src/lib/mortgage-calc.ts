@@ -1,13 +1,16 @@
-// DSCR mortgage math for /calculator-dscr: a fixed-rate loan paid off in equal monthly payments over 30 years,
-// plus the property's monthly taxes, insurance and HOA. DSCR is monthly rent ÷ that full monthly payment.
+// Mortgage math for /calculator-mortgage: a fixed-rate loan paid off in equal monthly payments over the chosen
+// term, plus the property's monthly taxes, insurance and HOA. DSCR is monthly rent ÷ that full monthly payment.
 
-// Jasmine's DSCR loans amortize over 30 years.
-export const TERM_YEARS = 30;
+// The loan terms visitors can pick, longest first; the first is the default.
+export const TERMS = [30, 20, 15, 10] as const;
+// Jasmine's DSCR loans are 30-year loans; the calculator says so once a rent is entered.
+export const DSCR_TERM_YEARS = 30;
 
 export type MortgageInputs = {
   price: number;
   downPayment: number;
   rate: number; // whole-number percent, 7.5 = 7.5%
+  termYears: number; // one of TERMS
   monthlyRent: number;
   monthlyTaxes: number;
   monthlyInsurance: number;
@@ -18,7 +21,8 @@ export type AmortizationYear = { year: number; principal: number; interest: numb
 
 export function mortgage(i: MortgageInputs) {
   const loan = Math.max(i.price - i.downPayment, 0);
-  const months = TERM_YEARS * 12;
+  const termYears = (TERMS as readonly number[]).includes(i.termYears) ? i.termYears : TERMS[0];
+  const months = termYears * 12;
   const r = i.rate / 100 / 12;
   const principalAndInterest = r === 0 ? loan / months : (loan * r) / (1 - (1 + r) ** -months);
   const taxes = i.monthlyTaxes;
@@ -41,7 +45,7 @@ export function mortgage(i: MortgageInputs) {
   }
   const totalInterest = schedule.reduce((sum, y) => sum + y.interest, 0);
 
-  return { loan, months, principalAndInterest, taxes, insurance, hoa: i.monthlyHoa, monthlyPayment, dscr, schedule, totalInterest };
+  return { loan, termYears, months, principalAndInterest, taxes, insurance, hoa: i.monthlyHoa, monthlyPayment, dscr, schedule, totalInterest };
 }
 
 export type MortgageResult = ReturnType<typeof mortgage>;
@@ -50,6 +54,7 @@ const INPUT_KEYS: (keyof MortgageInputs)[] = [
   "price",
   "downPayment",
   "rate",
+  "termYears",
   "monthlyRent",
   "monthlyTaxes",
   "monthlyInsurance",

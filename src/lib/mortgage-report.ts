@@ -1,18 +1,18 @@
-// The DSCR Mortgage Calculator's numbers, laid out for the emailed report (see deal-report.ts for the email itself).
+// The Mortgage & DSCR Calculator's numbers, laid out for the emailed report (see deal-report.ts for the email itself).
 import { money } from "@/lib/flip-calc";
-import { TERM_YEARS, type MortgageInputs, type MortgageResult } from "@/lib/mortgage-calc";
+import type { MortgageInputs, MortgageResult } from "@/lib/mortgage-calc";
 import type { Headline, Section } from "@/lib/deal-report";
 
 const cents = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const share = (part: number, whole: number) => `${Math.round((part / whole) * 100)}%`;
 
-export const dscrHeadline = (r: MortgageResult): Headline => ({
+export const mortgageHeadline = (r: MortgageResult): Headline => ({
   label: "Monthly payment",
   value: `${cents(r.monthlyPayment)}/mo`,
   ...(r.dscr ? { sub: { label: "DSCR", value: r.dscr.toFixed(2) } } : {}),
 });
 
-export function dscrSections(i: MortgageInputs, r: MortgageResult): Section[] {
+export function mortgageSections(i: MortgageInputs, r: MortgageResult): Section[] {
   return [
     {
       title: "The loan",
@@ -20,7 +20,7 @@ export function dscrSections(i: MortgageInputs, r: MortgageResult): Section[] {
         { label: "Purchase price", value: money(i.price) },
         { label: "Down payment", value: money(i.downPayment), note: `${share(i.downPayment, i.price)} of the purchase price` },
         { label: "Loan amount", value: money(r.loan) },
-        { label: "Interest rate", value: `${i.rate}%`, note: `${TERM_YEARS}-year fixed` },
+        { label: "Interest rate", value: `${i.rate}%`, note: `${r.termYears}-year fixed` },
       ],
     },
     {
@@ -45,7 +45,7 @@ export function dscrSections(i: MortgageInputs, r: MortgageResult): Section[] {
         ]
       : []),
     {
-      title: `Over ${TERM_YEARS} years`,
+      title: `Over ${r.termYears} years`,
       rows: [
         { label: "Total interest", value: money(r.totalInterest) },
         { label: "Total of principal & interest", value: money(r.loan + r.totalInterest) },

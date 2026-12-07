@@ -1,6 +1,6 @@
 import { cacheLife } from "next/cache";
 
-// Today's 30-year fixed mortgage rate, shown as a reference on the DSCR Mortgage Calculator. It's the Optimal Blue
+// Today's 30-year fixed mortgage rate, shown as a reference on the Mortgage & DSCR Calculator. It's the Optimal Blue
 // 30-year fixed conforming index (built from actual rate locks, published every business day) from the St. Louis
 // Fed's FRED data service. It's for conventional loans, not DSCR loans, which lenders price deal by deal.
 

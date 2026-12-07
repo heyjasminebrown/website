@@ -17,7 +17,7 @@ metadata; use `title: { absolute: "..." }` there when the preview title should d
 
 ## Calculator wording
 
-Keep the calculators (/calculator-flip, /calculator-interest-only, /calculator-dscr) reading the same: field
+Keep the calculators (/calculator-flip, /calculator-interest-only, /calculator-mortgage) reading the same: field
 labels, section titles and result labels in sentence case ("Long-term rent", "Property taxes", "Payment
-breakdown"); page headings in title case ("DSCR Mortgage Calculator"). When Jasmine supplies wording in
+breakdown"); page headings in title case ("Mortgage & DSCR Calculator"). When Jasmine supplies wording in
 another case, match the existing style and mention it.

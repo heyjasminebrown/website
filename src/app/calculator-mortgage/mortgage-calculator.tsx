@@ -3,14 +3,14 @@
 import { useState } from "react";
 import { PreApprovalForm } from "@/components/pre-approval-form";
 import { money } from "@/lib/flip-calc";
-import { mortgage, TERM_YEARS } from "@/lib/mortgage-calc";
-import { sendDscrReport } from "./actions";
+import { DSCR_TERM_YEARS, mortgage, TERMS } from "@/lib/mortgage-calc";
+import { sendMortgageReport } from "./actions";
 
 type Key = "price" | "downPayment" | "downPct" | "rate" | "monthlyRent" | "monthlyTaxes" | "monthlyInsurance" | "monthlyHoa";
 type Unit = "$" | "%";
 
 // Left blank, these count as $0; their labels say so.
-const OPTIONAL: Key[] = ["monthlyHoa"];
+const OPTIONAL: Key[] = ["monthlyRent", "monthlyHoa"];
 
 const sections: { title: string; fields: [Key, string, Unit][] }[] = [
   {
@@ -51,7 +51,7 @@ const cents = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigi
 const field =
   "w-full rounded-lg border border-border bg-surface px-3 py-2 outline-none focus:border-accent focus:ring-2 focus:ring-accent/30";
 
-export function DscrCalculator() {
+export function MortgageCalculator() {
   const [raw, setRaw] = useState<Record<Key, string>>({
     price: "",
     downPayment: "",
@@ -62,6 +62,7 @@ export function DscrCalculator() {
     monthlyInsurance: "",
     monthlyHoa: "",
   });
+  const [term, setTerm] = useState<number>(TERMS[0]);
   const n = (k: Key) => toNumber(raw[k]);
 
   // Down payment in dollars and percent stay in step: change one (or the price) and the other follows.
@@ -77,6 +78,7 @@ export function DscrCalculator() {
     price: n("price"),
     downPayment: n("downPayment"),
     rate: n("rate"),
+    termYears: term,
     monthlyRent: n("monthlyRent"),
     monthlyTaxes: n("monthlyTaxes"),
     monthlyInsurance: n("monthlyInsurance"),
@@ -114,6 +116,32 @@ export function DscrCalculator() {
                   </label>
                 ))}
                 {s.title === "The loan" && (
+                  <div className="text-sm sm:col-span-2" role="radiogroup" aria-labelledby="loan-term">
+                    <span id="loan-term" className="mb-1 block">
+                      Loan term
+                    </span>
+                    {/* One row of four on phones too. */}
+                    <div className="grid grid-cols-4 gap-2 sm:flex">
+                      {TERMS.map((t) => (
+                        <button
+                          key={t}
+                          type="button"
+                          role="radio"
+                          aria-checked={term === t}
+                          onClick={() => setTerm(t)}
+                          className={`whitespace-nowrap rounded-full border px-2 py-2 transition-colors max-[359px]:px-1 max-[359px]:text-xs sm:px-4 ${
+                            term === t
+                              ? "border-accent bg-accent text-accent-foreground"
+                              : "border-border bg-surface hover:border-accent"
+                          }`}
+                        >
+                          {t} years
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {s.title === "The loan" && (
                   // Worked out from the price and down payment, so it's shown as text rather than a box to type in.
                   <dl className="flex gap-2 text-sm sm:col-span-2">
                     <dt className="text-muted">Loan amount:</dt>
@@ -137,7 +165,11 @@ export function DscrCalculator() {
                 <p className="mt-3 text-lg">
                   DSCR <span className="font-display text-3xl">{r.dscr ? r.dscr.toFixed(2) : "—"}</span>
                 </p>
-                {!r.dscr && <p className="mt-1 text-sm opacity-80">Enter the rent and expenses to see the DSCR.</p>}
+                {r.dscr ? (
+                  <p className="mt-1 text-sm opacity-80">DSCR loans are {DSCR_TERM_YEARS}-year loans.</p>
+                ) : (
+                  <p className="mt-1 text-sm opacity-80">Enter the rent and expenses to see the DSCR.</p>
+                )}
               </>
             ) : (
               <p className="mt-2 text-lg">Enter the purchase price and interest rate to see your monthly payment.</p>
@@ -174,14 +206,15 @@ export function DscrCalculator() {
             </div>
           )}
 
-          <p className="text-sm text-muted">Payments are based on a {TERM_YEARS}-year fixed-rate loan.</p>
+          <p className="text-sm text-muted">Payments are based on a {r.termYears}-year fixed-rate loan.</p>
 
           <PreApprovalForm
-            action={sendDscrReport}
+            action={sendMortgageReport}
             inputs={{
               price: n("price"),
               downPayment: n("downPayment"),
               rate: n("rate"),
+              termYears: term,
               monthlyRent: n("monthlyRent"),
               monthlyTaxes: n("monthlyTaxes"),
               monthlyInsurance: n("monthlyInsurance"),
@@ -196,7 +229,7 @@ export function DscrCalculator() {
           <summary className="cursor-pointer font-display text-xl">Amortization schedule</summary>
           <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-1 text-sm">
             {[
-              ["Total interest over 30 years", money(r.totalInterest)],
+              [`Total interest over ${r.termYears} years`, money(r.totalInterest)],
               ["Total of principal & interest", money(r.loan + r.totalInterest)],
             ].map(([label, value]) => (
               <div key={label} className="flex gap-2">

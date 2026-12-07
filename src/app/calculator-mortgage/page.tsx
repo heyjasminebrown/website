@@ -1,23 +1,23 @@
 import type { Metadata } from "next";
-import { DscrCalculator } from "./dscr-calculator";
+import { MortgageCalculator } from "./mortgage-calculator";
 
 export const metadata: Metadata = {
-  title: "DSCR Mortgage Calculator",
-  alternates: { canonical: "/calculator-dscr" },
+  title: "Mortgage & DSCR Calculator",
+  alternates: { canonical: "/calculator-mortgage" },
   description:
-    "See the monthly payment on a 30-year rental property loan, including taxes, insurance and HOA, and the DSCR your rent covers.",
+    "See your monthly mortgage payment, including taxes, insurance and HOA, over 10 to 30 years. Add the rent to see the DSCR on a rental property.",
 };
 
 export default function DscrCalculatorPage() {
   return (
     <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-      <h1 className="text-4xl sm:text-5xl">DSCR Mortgage Calculator</h1>
+      <h1 className="text-4xl sm:text-5xl">Mortgage &amp; DSCR Calculator</h1>
       <p className="mt-4 max-w-2xl text-lg text-muted">
-        See the monthly payment on your rental property, including taxes, insurance and HOA, and the DSCR your rent
-        covers.
+        See your monthly payment, including taxes, insurance and HOA. Buying a rental? Add the rent to see the DSCR
+        it covers.
       </p>
       <div className="mt-12">
-        <DscrCalculator />
+        <MortgageCalculator />
       </div>
       <p className="mt-12 max-w-3xl text-xs text-muted">
         This calculator provides estimates for illustration only. Results depend on the information you enter and are
