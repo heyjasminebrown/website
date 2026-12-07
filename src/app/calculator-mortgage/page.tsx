@@ -1,9 +1,19 @@
 import type { Metadata } from "next";
+import { site } from "@/content/site";
 import { MortgageCalculator } from "./mortgage-calculator";
 
 export const metadata: Metadata = {
   title: "Mortgage & DSCR Calculator",
   alternates: { canonical: "/calculator-mortgage" },
+  // The link preview shows the calculator's name alone, without " · Hey Jasmine Brown". Setting openGraph here
+  // replaces the site-wide one, so the photo and site name are repeated.
+  openGraph: {
+    title: "Mortgage & DSCR Calculator",
+    siteName: site.name,
+    type: "website",
+    images: [{ url: "/images/Jasmine-Home-1.jpg", width: 1365, height: 2048, alt: site.owner }],
+  },
+  twitter: { card: "summary_large_image", title: "Mortgage & DSCR Calculator" },
   description:
     "See your monthly mortgage payment, including taxes, insurance and HOA, over 10 to 30 years. Add the rent to see the DSCR on a rental property.",
 };

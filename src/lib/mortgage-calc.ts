@@ -6,6 +6,8 @@
 export const TERMS = [30, 20, 15, 10] as const;
 // Jasmine's DSCR loans are 30-year loans; the calculator says so once a rent is entered.
 export const DSCR_TERM_YEARS = 30;
+// ...and need at least this much down, as a percent of the purchase price.
+export const DSCR_MIN_DOWN_PCT = 20;
 
 export type MortgageInputs = {
   price: number;

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { PreApprovalForm } from "@/components/pre-approval-form";
 import { money } from "@/lib/flip-calc";
-import { DSCR_TERM_YEARS, mortgage, TERMS } from "@/lib/mortgage-calc";
+import { DSCR_MIN_DOWN_PCT, DSCR_TERM_YEARS, mortgage, TERMS } from "@/lib/mortgage-calc";
 import { sendMortgageReport } from "./actions";
 
 type Key = "price" | "downPayment" | "downPct" | "rate" | "monthlyRent" | "monthlyTaxes" | "monthlyInsurance" | "monthlyHoa" | "monthlyPmi";
@@ -94,6 +94,8 @@ export function MortgageCalculator() {
     monthlyPmi: n("monthlyPmi"),
   });
   const ready = r.loan > 0 && n("rate") > 0;
+  // Rounded the way the Down payment (%) box shows it, so 19.996% doesn't count as under 20%.
+  const downPct = n("price") ? Math.round((n("downPayment") / n("price")) * 10000) / 100 : 0;
   const parts = SEGMENTS.map((s) => ({ ...s, value: r[s.key] })).filter((s) => s.value > 0);
 
   return (
@@ -176,9 +178,16 @@ export function MortgageCalculator() {
                   DSCR <span className="font-display text-3xl">{r.dscr ? r.dscr.toFixed(2) : "—"}</span>
                 </p>
                 {r.dscr ? (
-                  <p className="mt-1 text-sm opacity-80">
-                    DSCR loans are {DSCR_TERM_YEARS}-year loans{r.pmi ? " and don't carry PMI, so the DSCR leaves it out" : ""}.
-                  </p>
+                  <>
+                    <p className="mt-1 text-sm opacity-80">
+                      DSCR loans are {DSCR_TERM_YEARS}-year loans{r.pmi ? " and don't carry PMI, so the DSCR leaves it out" : ""}.
+                    </p>
+                    {downPct < DSCR_MIN_DOWN_PCT && (
+                      <p className="mt-2 rounded-lg bg-blush/15 px-3 py-2 text-sm">
+                        DSCR loans need at least {DSCR_MIN_DOWN_PCT}% down. This down payment is {downPct}%.
+                      </p>
+                    )}
+                  </>
                 ) : (
                   <p className="mt-1 text-sm opacity-80">Enter the rent and expenses to see the DSCR.</p>
                 )}
