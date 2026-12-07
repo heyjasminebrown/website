@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { nav, site } from "@/content/site";
+import { MobileMenu } from "./mobile-menu";
 import { NavDropdown } from "./nav-dropdown";
 
 export function Header() {
@@ -29,29 +30,7 @@ export function Header() {
             ),
           )}
         </nav>
-        <details className="relative lg:hidden">
-          <summary className="cursor-pointer list-none rounded-md border border-border px-3 py-1.5 text-sm">
-            Menu
-          </summary>
-          <nav className="absolute right-0 z-10 mt-2 flex w-64 flex-col rounded-lg border border-border bg-surface p-2 shadow-lg">
-            {nav.map((item) =>
-              "children" in item ? (
-                <div key={item.label}>
-                  <p className="px-3 py-2 text-sm text-muted">{item.label}</p>
-                  {item.children.map((c) => (
-                    <Link key={c.href} href={c.href} className="block rounded py-2 pl-6 pr-3 text-sm hover:bg-background">
-                      {c.label}
-                    </Link>
-                  ))}
-                </div>
-              ) : (
-                <Link key={item.href} href={item.href} className="rounded px-3 py-2 text-sm hover:bg-background">
-                  {item.label}
-                </Link>
-              ),
-            )}
-          </nav>
-        </details>
+        <MobileMenu />
       </div>
     </header>
   );
