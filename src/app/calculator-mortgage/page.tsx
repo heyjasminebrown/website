@@ -31,9 +31,8 @@ export default function DscrCalculatorPage() {
       </div>
       <p className="mt-12 max-w-3xl text-xs text-muted">
         This calculator provides estimates for illustration only. Results depend on the information you enter and are
-        not a loan offer, commitment to lend, or financial advice. DSCR is shown as monthly rent divided by the
-        monthly payment (principal, interest, taxes, insurance and HOA), not counting PMI, which DSCR loans don&apos;t
-        carry.
+        not a loan offer, commitment to lend, or financial advice. DSCR is shown as monthly rent divided by the full
+        monthly payment (principal, interest, taxes, insurance and HOA).
       </p>
     </section>
   );

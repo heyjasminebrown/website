@@ -17,8 +17,9 @@ export function mortgageSections(i: MortgageInputs, r: MortgageResult): Section[
     {
       title: "The loan",
       rows: [
+        { label: "Loan type", value: r.dscrLoan ? "DSCR loan" : "Regular mortgage" },
         { label: "Purchase price", value: money(i.price) },
-        { label: "Down payment", value: money(i.downPayment), note: `${share(i.downPayment, i.price)} of the purchase price` },
+        { label: "Down payment", value: money(r.downPayment), note: `${share(r.downPayment, i.price)} of the purchase price` },
         { label: "Loan amount", value: money(r.loan) },
         { label: "Interest rate", value: `${i.rate}%`, note: `${r.termYears}-year fixed` },
       ],
@@ -39,8 +40,8 @@ export function mortgageSections(i: MortgageInputs, r: MortgageResult): Section[
           {
             title: "Rent & DSCR",
             rows: [
-              { label: "Long-term rent", value: `${money(i.monthlyRent)}/mo` },
-              { label: "DSCR", value: r.dscr.toFixed(2), note: r.pmi ? "Monthly rent ÷ monthly payment, not counting PMI" : "Monthly rent ÷ monthly payment", total: true },
+              { label: "Long-term rent", value: `${money(r.rent)}/mo` },
+              { label: "DSCR", value: r.dscr.toFixed(2), note: "Monthly rent ÷ monthly payment", total: true },
             ],
           },
         ]

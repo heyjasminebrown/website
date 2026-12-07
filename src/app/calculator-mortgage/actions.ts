@@ -46,13 +46,14 @@ export async function sendMortgageReport(_prev: ReportState, formData: FormData)
       phone: values.phone,
       details: {
         inputs: i,
+        dscrLoan: r.dscrLoan,
         loanAmount: Math.round(r.loan),
         monthlyPayment: Number(r.monthlyPayment.toFixed(2)),
         dscr: r.dscr ? Number(r.dscr.toFixed(2)) : null,
       },
     }),
     sendEmail({
-      subject: `Mortgage calculator lead: ${values.name} (${money(r.loan)} loan)`,
+      subject: `Mortgage calculator lead: ${values.name} (${money(r.loan)} ${r.dscrLoan ? "DSCR loan" : "mortgage"})`,
       text: `${lead}\n\n${report}`,
       html: reportHtml({
         title: TITLE,

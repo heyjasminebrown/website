@@ -1,15 +1,18 @@
-// Mortgage math for /calculator-mortgage: a fixed-rate loan paid off in equal monthly payments over the chosen
-// term, plus the property's monthly taxes, insurance, HOA and PMI. DSCR is monthly rent ÷ the payment without PMI,
-// since DSCR loans don't carry PMI.
+// Mortgage math for /calculator-mortgage: a fixed-rate loan paid off in equal monthly payments over the term,
+// plus the property's monthly taxes, insurance, HOA and PMI. Visitors say whether it's a DSCR loan:
+//   DSCR loan: 30-year term, at least 20% down, no PMI, and DSCR = monthly rent ÷ the full monthly payment.
+//   Regular mortgage: any of the TERMS, any down payment, PMI if they have it, and no rent or DSCR.
+// The rules are applied here, so the page and the emailed report always agree.
 
-// The loan terms visitors can pick, longest first; the first is the default.
+// The loan terms visitors can pick for a regular mortgage, longest first; the first is the default.
 export const TERMS = [30, 20, 15, 10] as const;
-// Jasmine's DSCR loans are 30-year loans; the calculator says so once a rent is entered.
+// Jasmine's DSCR loans are 30-year loans...
 export const DSCR_TERM_YEARS = 30;
 // ...and need at least this much down, as a percent of the purchase price.
 export const DSCR_MIN_DOWN_PCT = 20;
 
 export type MortgageInputs = {
+  dscrLoan: number; // 1 for a DSCR loan, 0 for a regular mortgage (a number so it travels like the others)
   price: number;
   downPayment: number;
   rate: number; // whole-number percent, 7.5 = 7.5%
@@ -24,17 +27,19 @@ export type MortgageInputs = {
 export type AmortizationYear = { year: number; principal: number; interest: number; balance: number };
 
 export function mortgage(i: MortgageInputs) {
-  const loan = Math.max(i.price - i.downPayment, 0);
-  const termYears = (TERMS as readonly number[]).includes(i.termYears) ? i.termYears : TERMS[0];
+  const dscrLoan = i.dscrLoan === 1;
+  const downPayment = dscrLoan ? Math.max(i.downPayment, (i.price * DSCR_MIN_DOWN_PCT) / 100) : i.downPayment;
+  const pmi = dscrLoan ? 0 : i.monthlyPmi;
+  const rent = dscrLoan ? i.monthlyRent : 0;
+  const loan = Math.max(i.price - downPayment, 0);
+  const termYears = dscrLoan ? DSCR_TERM_YEARS : (TERMS as readonly number[]).includes(i.termYears) ? i.termYears : TERMS[0];
   const months = termYears * 12;
   const r = i.rate / 100 / 12;
   const principalAndInterest = r === 0 ? loan / months : (loan * r) / (1 - (1 + r) ** -months);
   const taxes = i.monthlyTaxes;
   const insurance = i.monthlyInsurance;
-  const monthlyPayment = principalAndInterest + taxes + insurance + i.monthlyHoa + i.monthlyPmi;
-  // What DSCR divides into: everything but PMI.
-  const dscrPayment = monthlyPayment - i.monthlyPmi;
-  const dscr = dscrPayment > 0 && i.monthlyRent > 0 ? i.monthlyRent / dscrPayment : undefined;
+  const monthlyPayment = principalAndInterest + taxes + insurance + i.monthlyHoa + pmi;
+  const dscr = monthlyPayment > 0 && rent > 0 ? rent / monthlyPayment : undefined;
 
   // Year-by-year: what each year's payments put toward principal and interest, and what's left owed.
   const schedule: AmortizationYear[] = [];
@@ -51,12 +56,29 @@ export function mortgage(i: MortgageInputs) {
   }
   const totalInterest = schedule.reduce((sum, y) => sum + y.interest, 0);
 
-  return { loan, termYears, months, principalAndInterest, taxes, insurance, hoa: i.monthlyHoa, pmi: i.monthlyPmi, monthlyPayment, dscrPayment, dscr, schedule, totalInterest };
+  return {
+    dscrLoan,
+    downPayment,
+    rent,
+    loan,
+    termYears,
+    months,
+    principalAndInterest,
+    taxes,
+    insurance,
+    hoa: i.monthlyHoa,
+    pmi,
+    monthlyPayment,
+    dscr,
+    schedule,
+    totalInterest,
+  };
 }
 
 export type MortgageResult = ReturnType<typeof mortgage>;
 
 const INPUT_KEYS: (keyof MortgageInputs)[] = [
+  "dscrLoan",
   "price",
   "downPayment",
   "rate",
@@ -79,4 +101,4 @@ export function parseMortgageInputs(get: (key: string) => unknown): MortgageInpu
 }
 
 /** Enough to work out a payment: a loan to pay off and a rate. */
-export const hasLoan = (i: MortgageInputs) => i.price - i.downPayment > 0 && i.rate > 0;
+export const hasLoan = (i: MortgageInputs) => mortgage(i).loan > 0 && i.rate > 0;

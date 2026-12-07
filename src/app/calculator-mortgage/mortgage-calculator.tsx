@@ -10,9 +10,12 @@ type Key = "price" | "downPayment" | "downPct" | "rate" | "monthlyRent" | "month
 type Unit = "$" | "%";
 
 // Left blank, these count as $0; their labels say so.
-const OPTIONAL: Key[] = ["monthlyRent", "monthlyHoa", "monthlyPmi"];
+const OPTIONAL: Key[] = ["monthlyHoa", "monthlyPmi"];
+// Only for a regular mortgage, or only for a DSCR loan.
+const MORTGAGE_ONLY: Key[] = ["monthlyPmi"];
+const DSCR_ONLY_SECTIONS = ["Rental income"];
 
-const sections: { title: string; note?: string; fields: [Key, string, Unit][] }[] = [
+const sections: { title: string; fields: [Key, string, Unit][] }[] = [
   {
     title: "The loan",
     fields: [
@@ -34,7 +37,6 @@ const sections: { title: string; note?: string; fields: [Key, string, Unit][] }[
   },
   {
     title: "Rental income",
-    note: "Buying a rental? Enter the monthly rent to see the DSCR.",
     fields: [["monthlyRent", "Long-term rent", "$"]],
   },
 ];
@@ -55,6 +57,10 @@ const toNumber = (s: string) => {
 const format = (n: number, unit: Unit) => (unit === "$" ? Math.round(n).toLocaleString("en-US") : String(Math.round(n * 100) / 100));
 const cents = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+const pill = "whitespace-nowrap rounded-full border px-2 py-2 transition-colors";
+const pillOn = "border-accent bg-accent text-accent-foreground";
+const pillOff = "border-border bg-surface hover:border-accent";
+
 const field =
   "w-full rounded-lg border border-border bg-surface px-3 py-2 outline-none focus:border-accent focus:ring-2 focus:ring-accent/30";
 
@@ -70,8 +76,21 @@ export function MortgageCalculator() {
     monthlyHoa: "",
     monthlyPmi: "",
   });
+  const [dscrLoan, setDscrLoan] = useState(true);
   const [term, setTerm] = useState<number>(TERMS[0]);
   const n = (k: Key) => toNumber(raw[k]);
+
+  // DSCR loans need at least 20% down: below that, both down payment boxes go back up to 20% when the visitor
+  // leaves them (or picks DSCR). The payment uses at least 20% all along (see mortgage-calc.ts).
+  const atLeastDscrMinimum = (cur: Record<Key, string>) => {
+    const price = toNumber(cur.price);
+    if (!price || (toNumber(cur.downPayment) / price) * 100 >= DSCR_MIN_DOWN_PCT - 0.005) return cur;
+    return { ...cur, downPct: String(DSCR_MIN_DOWN_PCT), downPayment: format((price * DSCR_MIN_DOWN_PCT) / 100, "$") };
+  };
+  const chooseDscr = (yes: boolean) => {
+    setDscrLoan(yes);
+    if (yes) setRaw(atLeastDscrMinimum);
+  };
 
   // Down payment in dollars and percent stay in step: change one (or the price) and the other follows.
   const update = (key: Key, value: string) => {
@@ -82,7 +101,8 @@ export function MortgageCalculator() {
     setRaw(next);
   };
 
-  const r = mortgage({
+  const inputs = {
+    dscrLoan: dscrLoan ? 1 : 0,
     price: n("price"),
     downPayment: n("downPayment"),
     rate: n("rate"),
@@ -92,10 +112,9 @@ export function MortgageCalculator() {
     monthlyInsurance: n("monthlyInsurance"),
     monthlyHoa: n("monthlyHoa"),
     monthlyPmi: n("monthlyPmi"),
-  });
+  };
+  const r = mortgage(inputs);
   const ready = r.loan > 0 && n("rate") > 0;
-  // Rounded the way the Down payment (%) box shows it, so 19.996% doesn't count as under 20%.
-  const downPct = n("price") ? Math.round((n("downPayment") / n("price")) * 10000) / 100 : 0;
   const parts = SEGMENTS.map((s) => ({ ...s, value: r[s.key] })).filter((s) => s.value > 0);
 
   return (
@@ -103,16 +122,40 @@ export function MortgageCalculator() {
       {/* The results panel stays in view while scrolling this grid only, so it never slides over the schedule below. */}
       <div className="grid gap-10 lg:grid-cols-[1fr_400px]">
         <div className="space-y-8">
-          {sections.map((s) => (
+          {sections.filter((s) => dscrLoan || !DSCR_ONLY_SECTIONS.includes(s.title)).map((s) => (
             <fieldset key={s.title} className="rounded-2xl border border-border bg-surface/60 p-5 sm:p-6">
               <legend className="px-1 font-display text-xl">{s.title}</legend>
-              {s.note && <p className="mb-4 text-sm text-muted">{s.note}</p>}
               <div className="grid gap-4 sm:grid-cols-2">
-                {s.fields.map(([key, label, unit]) => (
+                {s.title === "The loan" && (
+                  <div className="text-sm sm:col-span-2" role="radiogroup" aria-labelledby="dscr-loan">
+                    <span id="dscr-loan" className="mb-1 block">
+                      Is this a DSCR loan?
+                    </span>
+                    <div className="flex gap-2">
+                      {[
+                        [true, "Yes"],
+                        [false, "No"],
+                      ].map(([value, label]) => (
+                        <button
+                          key={String(value)}
+                          type="button"
+                          role="radio"
+                          aria-checked={dscrLoan === value}
+                          onClick={() => chooseDscr(value as boolean)}
+                          className={`${pill} min-w-20 ${dscrLoan === value ? pillOn : pillOff}`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {s.fields.filter(([key]) => !dscrLoan || !MORTGAGE_ONLY.includes(key)).map(([key, label, unit]) => (
                   <label key={key} className="block text-sm">
                     <span className="mb-1 block">
                       {label}
                       {OPTIONAL.includes(key) && <span className="text-muted"> (optional)</span>}
+                      {dscrLoan && key === "downPct" && <span className="text-muted"> ({DSCR_MIN_DOWN_PCT}% minimum)</span>}
                     </span>
                     <span className="relative block">
                       {unit === "$" && <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted">$</span>}
@@ -120,14 +163,26 @@ export function MortgageCalculator() {
                         inputMode="decimal"
                         value={raw[key]}
                         onChange={(e) => update(key, e.target.value)}
-                        onBlur={() => raw[key].trim() && setRaw((cur) => ({ ...cur, [key]: format(toNumber(cur[key]), unit) }))}
+                        onBlur={() =>
+                          raw[key].trim() &&
+                          setRaw((cur) => {
+                            const next = { ...cur, [key]: format(toNumber(cur[key]), unit) };
+                            return dscrLoan && (key === "downPayment" || key === "downPct") ? atLeastDscrMinimum(next) : next;
+                          })
+                        }
                         className={`${field} ${unit === "$" ? "pl-7" : "pr-10"}`}
                       />
                       {unit === "%" && <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-muted">%</span>}
                     </span>
                   </label>
                 ))}
-                {s.title === "The loan" && (
+                {s.title === "The loan" && dscrLoan && (
+                  <dl className="flex gap-2 text-sm sm:col-span-2">
+                    <dt className="text-muted">Loan term:</dt>
+                    <dd>{DSCR_TERM_YEARS} years</dd>
+                  </dl>
+                )}
+                {s.title === "The loan" && !dscrLoan && (
                   <div className="text-sm sm:col-span-2" role="radiogroup" aria-labelledby="loan-term">
                     <span id="loan-term" className="mb-1 block">
                       Loan term
@@ -141,11 +196,7 @@ export function MortgageCalculator() {
                           role="radio"
                           aria-checked={term === t}
                           onClick={() => setTerm(t)}
-                          className={`whitespace-nowrap rounded-full border px-2 py-2 transition-colors max-[359px]:px-1 max-[359px]:text-xs sm:px-4 ${
-                            term === t
-                              ? "border-accent bg-accent text-accent-foreground"
-                              : "border-border bg-surface hover:border-accent"
-                          }`}
+                          className={`${pill} max-[359px]:px-1 max-[359px]:text-xs sm:px-4 ${term === t ? pillOn : pillOff}`}
                         >
                           {t} years
                         </button>
@@ -174,22 +225,13 @@ export function MortgageCalculator() {
                   {cents(r.monthlyPayment)}
                   <span className="text-2xl">/mo</span>
                 </p>
-                <p className="mt-3 text-lg">
-                  DSCR <span className="font-display text-3xl">{r.dscr ? r.dscr.toFixed(2) : "—"}</span>
-                </p>
-                {r.dscr ? (
+                {dscrLoan && (
                   <>
-                    <p className="mt-1 text-sm opacity-80">
-                      DSCR loans are {DSCR_TERM_YEARS}-year loans{r.pmi ? " and don't carry PMI, so the DSCR leaves it out" : ""}.
+                    <p className="mt-3 text-lg">
+                      DSCR <span className="font-display text-3xl">{r.dscr ? r.dscr.toFixed(2) : "—"}</span>
                     </p>
-                    {downPct < DSCR_MIN_DOWN_PCT && (
-                      <p className="mt-2 rounded-lg bg-blush/15 px-3 py-2 text-sm">
-                        DSCR loans need at least {DSCR_MIN_DOWN_PCT}% down. This down payment is {downPct}%.
-                      </p>
-                    )}
+                    {!r.dscr && <p className="mt-1 text-sm opacity-80">Enter the rent and expenses to see the DSCR.</p>}
                   </>
-                ) : (
-                  <p className="mt-1 text-sm opacity-80">Enter the rent and expenses to see the DSCR.</p>
                 )}
               </>
             ) : (
@@ -231,17 +273,7 @@ export function MortgageCalculator() {
 
           <PreApprovalForm
             action={sendMortgageReport}
-            inputs={{
-              price: n("price"),
-              downPayment: n("downPayment"),
-              rate: n("rate"),
-              termYears: term,
-              monthlyRent: n("monthlyRent"),
-              monthlyTaxes: n("monthlyTaxes"),
-              monthlyInsurance: n("monthlyInsurance"),
-              monthlyHoa: n("monthlyHoa"),
-              monthlyPmi: n("monthlyPmi"),
-            }}
+            inputs={inputs}
           />
         </aside>
       </div>
