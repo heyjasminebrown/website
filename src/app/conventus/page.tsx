@@ -57,7 +57,7 @@ export default function LoanProductsPage() {
             <p className="text-sm uppercase tracking-[0.3em] text-cv-mint">{lender.name} · Direct lender</p>
             <h1 className="mt-3 text-5xl leading-tight sm:text-7xl">Loan Programs</h1>
             <p className="mt-6 max-w-2xl text-lg text-cv-mint-light">
-              Bridge, ground-up construction and DSCR loans for real estate investors, funded directly through{" "}
+              Bridge, fix-and-flip, ground-up construction and DSCR loans for real estate investors, funded directly through{" "}
               {lender.name}.
             </p>
             <div className="mt-10 flex flex-wrap gap-10">
