@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...navLinks.map((item) => item.href).filter((href) => href !== "/"),
     "/about",
     "/broker",
+    "/calculator",
     "/conference",
     "/contact",
     "/meet",

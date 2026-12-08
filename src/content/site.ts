@@ -23,19 +23,31 @@ export type NavLink = { label: string; href: string };
 // An item with `children` is a dropdown in the menu.
 export type NavItem = NavLink | { label: string; children: NavLink[] };
 
+// The calculators, in menu order. The Calculators menu and the /calculator page both list these.
+export const calculators: (NavLink & { description: string })[] = [
+  {
+    label: "Fix and Flip Calculator",
+    href: "/calculator-flip",
+    description: "Enter the purchase price, rehab budget and ARV to see your projected profit and ROI.",
+  },
+  {
+    label: "Interest Only Payment Calculator",
+    href: "/calculator-interest-only",
+    description: "Enter your loan amount and interest rate to see your monthly payment on an interest-only loan.",
+  },
+  {
+    label: "Mortgage & DSCR Calculator",
+    href: "/calculator-mortgage",
+    description: "See your monthly payment, including taxes, insurance and HOA. Buying a rental? See the DSCR your rent covers.",
+  },
+];
+
 export const nav: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "Loan Programs", href: "/conventus" },
   { label: "Get a Quote", href: "/quote" },
   { label: "Referral Program", href: "/referral" },
-  {
-    label: "Calculators",
-    children: [
-      { label: "Fix and Flip Calculator", href: "/calculator-flip" },
-      { label: "Interest Only Payment Calculator", href: "/calculator-interest-only" },
-      { label: "Mortgage & DSCR Calculator", href: "/calculator-mortgage" },
-    ],
-  },
+  { label: "Calculators", children: calculators.map(({ label, href }) => ({ label, href })) },
   { label: "Events", href: "/events" },
   { label: "Wealthy Notes", href: "/blog" },
   { label: "Contact", href: "/contact" },
