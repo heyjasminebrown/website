@@ -60,7 +60,7 @@ const DSCR_RATINGS = [
     ink: "#0b7a52",
     tint: "#e6f6ee",
     title: "This is a great DSCR!",
-    body: "The rent covers the monthly payment with at least 20% to spare. This is the range we like to see for financing.",
+    body: "The rent covers the monthly mortgage with plenty of room to spare. This is the range we love to see for financing.",
   },
   {
     min: 0.8,
@@ -68,14 +68,14 @@ const DSCR_RATINGS = [
     ink: "#8a5d00",
     tint: "#fdf3d7",
     title: "A little more cushion would help.",
-    body: "The rent leaves a smaller buffer, and below 1.00 it falls short of the monthly payment. This range can still qualify for financing.",
+    body: "The rent leaves a smaller buffer than preferred. A ratio below 1 means that rent may not cover your monthly payment. This range still qualifies for financing.",
   },
   {
     min: 0,
     color: "#ff6b81",
     ink: "#b3263e",
     tint: "#fde8ec",
-    title: "That’s a gap worth a second look.",
+    title: "This deal’s worth a second look.",
     body: "The rent covers less than 80% of the monthly payment. At this ratio, DSCR financing is unlikely.",
   },
 ];
