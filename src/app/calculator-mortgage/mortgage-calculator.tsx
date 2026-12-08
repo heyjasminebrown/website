@@ -51,23 +51,30 @@ const SEGMENTS = [
 ] as const;
 
 // How the DSCR rates, judged on the two-decimal figure shown (1.195 shows as 1.20, so it rates green).
-// Colors are bright enough to read on the plum results box.
+// `color` is the dot beside the DSCR on the plum results box; `ink` and `tint` are the message card below it,
+// dark enough on light to read easily.
 const DSCR_RATINGS = [
   {
     min: 1.2,
     color: "#3ddc97",
+    ink: "#0b7a52",
+    tint: "#e6f6ee",
     title: "This is a great DSCR!",
     body: "The rent covers the monthly payment with at least 20% to spare. This is the range we like to see for financing.",
   },
   {
     min: 0.8,
     color: "#f5c542",
+    ink: "#8a5d00",
+    tint: "#fdf3d7",
     title: "A little more cushion would help.",
     body: "The rent leaves a smaller buffer, and below 1.00 it falls short of the monthly payment. This range can still qualify for financing.",
   },
   {
     min: 0,
     color: "#ff6b81",
+    ink: "#b3263e",
+    tint: "#fde8ec",
     title: "That’s a gap worth a second look.",
     body: "The rent covers less than 80% of the monthly payment. At this ratio, DSCR financing is unlikely.",
   },
@@ -256,22 +263,7 @@ export function MortgageCalculator() {
                       DSCR <span className="font-display text-3xl">{r.dscr ? r.dscr.toFixed(2) : "—"}</span>
                       {rating && <span aria-hidden className="h-3.5 w-3.5 rounded-full" style={{ background: rating.color }} />}
                     </p>
-                    {rating ? (
-                      // Keyed on the rating so it pops in again whenever the color changes.
-                      <p
-                        key={rating.title}
-                        role="status"
-                        className="pop-in mt-3 rounded-xl border-l-4 bg-blush/10 px-4 py-3 text-sm leading-relaxed"
-                        style={{ borderColor: rating.color }}
-                      >
-                        <strong className="font-semibold" style={{ color: rating.color }}>
-                          {rating.title}
-                        </strong>{" "}
-                        {rating.body}
-                      </p>
-                    ) : (
-                      <p className="mt-1 text-sm opacity-80">Enter the rent and expenses to see the DSCR.</p>
-                    )}
+                    {!rating && <p className="mt-1 text-sm opacity-80">Enter the rent and expenses to see the DSCR.</p>}
                   </>
                 )}
               </>
@@ -279,6 +271,21 @@ export function MortgageCalculator() {
               <p className="mt-2 text-lg">Enter the purchase price and interest rate to see your monthly payment.</p>
             )}
           </div>
+
+          {ready && rating && (
+            // Keyed on the rating so it pops in again whenever the color changes.
+            <p
+              key={rating.title}
+              role="status"
+              className="pop-in rounded-2xl border-l-4 px-5 py-4 leading-relaxed text-foreground"
+              style={{ borderColor: rating.ink, background: rating.tint }}
+            >
+              <strong className="font-semibold" style={{ color: rating.ink }}>
+                {rating.title}
+              </strong>{" "}
+              {rating.body}
+            </p>
+          )}
 
           {ready && (
             <div className="rounded-2xl border border-border bg-surface p-5">
