@@ -50,6 +50,30 @@ const SEGMENTS = [
   { key: "pmi", label: "PMI", color: "#6cb4e8" },
 ] as const;
 
+// How the DSCR rates, judged on the two-decimal figure shown (1.195 shows as 1.20, so it rates green).
+// Colors are bright enough to read on the plum results box.
+const DSCR_RATINGS = [
+  {
+    min: 1.2,
+    color: "#3ddc97",
+    title: "This is a great DSCR!",
+    body: "The rent covers the monthly payment with at least 20% to spare. This is the range we like to see for financing.",
+  },
+  {
+    min: 0.8,
+    color: "#f5c542",
+    title: "A little more cushion would help.",
+    body: "The rent leaves a smaller buffer, and below 1.00 it falls short of the monthly payment. This range can still qualify for financing.",
+  },
+  {
+    min: 0,
+    color: "#ff6b81",
+    title: "That’s a gap worth a second look.",
+    body: "The rent covers less than 80% of the monthly payment. At this ratio, DSCR financing is unlikely.",
+  },
+];
+const dscrRating = (dscr: number) => DSCR_RATINGS.find((r) => Number(dscr.toFixed(2)) >= r.min)!;
+
 const toNumber = (s: string) => {
   const n = Number(s.replace(/[$,%\s]/g, ""));
   return Number.isFinite(n) && n >= 0 ? n : 0;
@@ -115,6 +139,7 @@ export function MortgageCalculator() {
   };
   const r = mortgage(inputs);
   const ready = r.loan > 0 && n("rate") > 0;
+  const rating = r.dscr ? dscrRating(r.dscr) : undefined;
   const parts = SEGMENTS.map((s) => ({ ...s, value: r[s.key] })).filter((s) => s.value > 0);
 
   return (
@@ -227,10 +252,26 @@ export function MortgageCalculator() {
                 </p>
                 {dscrLoan && (
                   <>
-                    <p className="mt-3 text-lg">
+                    <p className="mt-3 flex items-center gap-2 text-lg">
                       DSCR <span className="font-display text-3xl">{r.dscr ? r.dscr.toFixed(2) : "—"}</span>
+                      {rating && <span aria-hidden className="h-3.5 w-3.5 rounded-full" style={{ background: rating.color }} />}
                     </p>
-                    {!r.dscr && <p className="mt-1 text-sm opacity-80">Enter the rent and expenses to see the DSCR.</p>}
+                    {rating ? (
+                      // Keyed on the rating so it pops in again whenever the color changes.
+                      <p
+                        key={rating.title}
+                        role="status"
+                        className="pop-in mt-3 rounded-xl border-l-4 bg-blush/10 px-4 py-3 text-sm leading-relaxed"
+                        style={{ borderColor: rating.color }}
+                      >
+                        <strong className="font-semibold" style={{ color: rating.color }}>
+                          {rating.title}
+                        </strong>{" "}
+                        {rating.body}
+                      </p>
+                    ) : (
+                      <p className="mt-1 text-sm opacity-80">Enter the rent and expenses to see the DSCR.</p>
+                    )}
                   </>
                 )}
               </>
