@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
       { source: "/services", destination: "/", permanent: true },
       { source: "/loan", destination: "/quote", permanent: true },
       { source: "/loan-products", destination: "/conventus", permanent: true },
+      { source: "/calculators", destination: "/calculator", permanent: true },
       { source: "/calculator/interest-only", destination: "/calculator-interest-only", permanent: true },
       { source: "/calculator-dscr", destination: "/calculator-mortgage", permanent: true },
       { source: "/passiveincome", destination: "/passive-income", permanent: true },

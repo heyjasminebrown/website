@@ -22,7 +22,7 @@ export function Header() {
         <nav className="hidden items-center gap-6 text-sm lg:flex">
           {nav.map((item) =>
             "children" in item ? (
-              <NavDropdown key={item.label} label={item.label} links={item.children} />
+              <NavDropdown key={item.label} label={item.label} href={item.href} links={item.children} />
             ) : (
               <Link key={item.href} href={item.href} className="text-muted hover:text-foreground">
                 {item.label}

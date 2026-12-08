@@ -20,8 +20,8 @@ export const site = {
 };
 
 export type NavLink = { label: string; href: string };
-// An item with `children` is a dropdown in the menu.
-export type NavItem = NavLink | { label: string; children: NavLink[] };
+// An item with `children` is a dropdown in the menu; with an `href` too, its name is also a link to that page.
+export type NavItem = NavLink | { label: string; href?: string; children: NavLink[] };
 
 // The calculators, in menu order. The Calculators menu and the /calculator page both list these.
 export const calculators: (NavLink & { description: string })[] = [
@@ -47,14 +47,16 @@ export const nav: NavItem[] = [
   { label: "Loan Programs", href: "/conventus" },
   { label: "Get a Quote", href: "/quote" },
   { label: "Referral Program", href: "/referral" },
-  { label: "Calculators", children: calculators.map(({ label, href }) => ({ label, href })) },
+  { label: "Calculators", href: "/calculator", children: calculators.map(({ label, href }) => ({ label, href })) },
   { label: "Events", href: "/events" },
   { label: "Wealthy Notes", href: "/blog" },
   { label: "Contact", href: "/contact" },
 ];
 
 /** Every page in the menu, dropdowns included, as a flat list (footer, sitemap). */
-export const navLinks: NavLink[] = nav.flatMap((item) => ("children" in item ? item.children : [item]));
+export const navLinks: NavLink[] = nav.flatMap((item) =>
+  "children" in item ? [...(item.href ? [{ label: item.label, href: item.href }] : []), ...item.children] : [item],
+);
 
 export const about = {
   heading: "Hey there, I’m Jasmine.",

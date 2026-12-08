@@ -30,7 +30,13 @@ export function MobileMenu() {
         {nav.map((item) =>
           "children" in item ? (
             <div key={item.label}>
-              <p className="px-3 py-2 text-sm text-muted">{item.label}</p>
+              {item.href ? (
+                <Link href={item.href} onClick={close} className="block rounded px-3 py-2 text-sm hover:bg-background">
+                  {item.label}
+                </Link>
+              ) : (
+                <p className="px-3 py-2 text-sm text-muted">{item.label}</p>
+              )}
               {item.children.map((c) => (
                 <Link key={c.href} href={c.href} onClick={close} className="block rounded py-2 pl-6 pr-3 text-sm hover:bg-background">
                   {c.label}
