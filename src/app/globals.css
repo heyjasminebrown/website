@@ -172,3 +172,23 @@ h3 {
     bottom: 10%;
   }
 }
+
+/* A message that slides into view when it appears or changes (the DSCR rating on the mortgage calculator). */
+.pop-in {
+  animation: pop-in 0.3s ease-out;
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pop-in {
+    animation: none;
+  }
+}
