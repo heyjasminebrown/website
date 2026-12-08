@@ -7,7 +7,8 @@ const previewTitle = "Real Estate Calculators";
 export const metadata: Metadata = {
   title: "Real Estate Calculators",
   alternates: { canonical: "/calculator" },
-  description: "Free calculators for real estate investors: fix and flip profit, interest-only payments, mortgage payments and DSCR.",
+  description:
+    "Free calculators for real estate investors to underwrite deals. We finance flips, new construction, DSCR, and multifamily.",
   // Setting openGraph here replaces the site-wide one, so the photo and site name are repeated.
   openGraph: {
     title: previewTitle,

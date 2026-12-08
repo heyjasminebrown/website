@@ -28,17 +28,17 @@ export const calculators: (NavLink & { description: string })[] = [
   {
     label: "Fix and Flip Calculator",
     href: "/calculator-flip",
-    description: "Enter the purchase price, rehab budget and ARV to see your projected profit and ROI.",
+    description: "Underwrite a flip to see the profitability.",
   },
   {
     label: "Interest Only Payment Calculator",
     href: "/calculator-interest-only",
-    description: "Enter your loan amount and interest rate to see your monthly payment on an interest-only loan.",
+    description: "See your interest-only monthly payment for bridge, flip, and new construction loans.",
   },
   {
     label: "Mortgage & DSCR Calculator",
     href: "/calculator-mortgage",
-    description: "See your monthly payment, including taxes, insurance and HOA. Buying a rental? See the DSCR your rent covers.",
+    description: "See your monthly mortgage payment for your primary home or rental property.",
   },
 ];
 
