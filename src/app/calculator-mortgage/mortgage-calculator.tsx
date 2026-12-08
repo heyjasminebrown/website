@@ -68,7 +68,7 @@ const DSCR_RATINGS = [
     ink: "#8a5d00",
     tint: "#fdf3d7",
     title: "A little more cushion would help.",
-    body: "The rent leaves a smaller buffer than preferred. A ratio below 1 means that rent may not cover your monthly payment. This range still qualifies for financing.",
+    body: "The rent leaves a smaller buffer than preferred for expenses. A ratio below 1 means that rent may not cover your monthly payment. This range still qualifies for financing.",
   },
   {
     min: 0,
