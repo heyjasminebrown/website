@@ -71,7 +71,7 @@ export const about = {
 export const homeLinks = [
   { label: "Get a Quote", href: "/quote" },
   { label: "Refer a Friend", href: "/referral" },
-  { label: "Underwrite Your Deal", href: "/calculator-flip" },
+  { label: "Underwrite Your Deal", href: "/calculator" },
   { label: "Upcoming Events", href: "/events" },
 ];
 
