@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { newsletter } from "@/content/site";
+import { notFound } from "next/navigation";
+import { blogLive, newsletter } from "@/content/site";
 import { getPosts } from "@/lib/blog";
 import { Subscribe } from "./subscribe";
 
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
 };
 
 export default function BlogPage() {
+  if (!blogLive) notFound();
   const posts = getPosts();
   return (
     <>

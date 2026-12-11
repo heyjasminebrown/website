@@ -10,6 +10,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { marked } from "marked";
+import { blogLive } from "@/content/site";
 
 const dir = path.join(process.cwd(), "content/blog");
 
@@ -73,6 +74,7 @@ const showDrafts = process.env.VERCEL_ENV !== "production";
 
 /** Published posts, newest first. */
 export function getPosts(): Post[] {
+  if (!blogLive) return [];
   let files: string[] = [];
   try {
     files = readdirSync(dir).filter((f) => f.endsWith(".md") && !f.startsWith("_"));

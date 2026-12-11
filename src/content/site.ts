@@ -42,6 +42,9 @@ export const calculators: (NavLink & { description: string })[] = [
   },
 ];
 
+// The Wealthy Notes blog (/blog) is hidden while the articles are reviewed. Set to true to bring it back.
+export const blogLive = false;
+
 export const nav: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "Loan Programs", href: "/conventus" },
@@ -49,7 +52,7 @@ export const nav: NavItem[] = [
   { label: "Referral Program", href: "/referral" },
   { label: "Calculators", href: "/calculator", children: calculators.map(({ label, href }) => ({ label, href })) },
   { label: "Events", href: "/events" },
-  { label: "Wealthy Notes", href: "/blog" },
+  ...(blogLive ? [{ label: "Wealthy Notes", href: "/blog" }] : []),
   { label: "Contact", href: "/contact" },
 ];
 
@@ -102,22 +105,9 @@ export const passiveIncome = {
 export const referralLoanTypes = ["Fix and Flip", "New Construction", "DSCR", "Multifamily (5+ units)"];
 
 // Add, remove or update events here. Leave `link` empty if there's no ticket page.
-export const events = [
-  {
-    title: "National Co-Living Conference",
-    date: "Date TBA",
-    location: "Denver, CO",
-    summary: "A national gathering on co-living and rent-by-the-room real estate.",
-    link: "",
-  },
-  {
-    title: "Women REI Meetup",
-    date: "Date TBA",
-    location: "Atlanta, GA",
-    summary: "A meetup for women in real estate investing to connect, learn and do deals.",
-    link: "",
-  },
-];
+// While the list is empty, the events page says "Coming soon".
+type Event = { title: string; date: string; location: string; summary: string; link: string };
+export const events: Event[] = [];
 
 export const newsletter = {
   name: "Wealthy Notes",
