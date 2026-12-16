@@ -72,9 +72,10 @@ export const about = {
 
 // The buttons beside your photo on the home page.
 export const homeLinks = [
+  { label: "Loan Programs", href: "/conventus" },
+  { label: "Underwriting Tools", href: "/calculator" },
+  { label: "Referral Program", href: "/referral" },
   { label: "Get a Quote", href: "/quote" },
-  { label: "Refer a Friend", href: "/referral" },
-  { label: "Underwrite Your Deal", href: "/calculator" },
   { label: "Upcoming Events", href: "/events" },
 ];
 
